@@ -24,7 +24,6 @@ async function init() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   await dropOrphanFiles();
   await renameIndexFiles();
-  await loadNotes();
   await loadWall();
   await render();
 }
@@ -100,9 +99,24 @@ async function githubIcon(rec, input) {
 // ── 홈 화면 ──
 // 화면에는 확장자 없이 표시
 const label = rec => rec.name.replace(/\.html?$/i, '') || rec.name;
+// 한글 자판으로 친 글자를 같은 자리의 영문자로 (info 같은 검색어를 자판에 상관없이 찾게)
+const KEYS = {
+  cho: 'r R s e E f a q Q t T d w W c z x v g'.split(' '),
+  jung: 'k o i O j p u P h hk ho hl y n nj np nl b m ml l'.split(' '),
+  jong: ['', ...'r R rt s sw sg e f fr fa fq ft fx fv fg a q qt t T d w c z x v g'.split(' ')],
+  jamo: 'r R rt s sw sg e E f fr fa fq ft fx fv fg a q Q qt t T d w W c z x v g k o i O j p u P h hk ho hl y n nj np nl b m ml l'.split(' ')
+};
+const toEng = s => s.replace(/[\u3131-\u3163\uac00-\ud7a3]/g, c => {
+  const n = c.charCodeAt(0);
+  if (n < 0xac00) return KEYS.jamo[n - 0x3131];
+  const i = n - 0xac00;
+  return KEYS.cho[i / 588 | 0] + KEYS.jung[i % 588 / 28 | 0] + KEYS.jong[i % 28];
+});
+const searched = () => toEng($('search').value).trim().toLowerCase();
+
 async function render() {
   await migrateFolders();
-  const all = (await load()).filter(r => !r.terminal); // 숨김 터미널은 홈에 없음
+  const all = (await load()).filter(r => !r.terminal && !r.hidden); // 숨김 터미널·사진 보관함은 홈에 없음
   for (const r of all) if (r.icon === undefined) { r.icon = await findIcon(r.html); await save(r); }
   const q = $('search').value.trim().toLowerCase();
   const tree = folderTree(all, await loadDirs(), false);
@@ -110,7 +124,8 @@ async function render() {
   // 폴더 안 모든 앱 (최근 사용·즐겨찾기 정렬에 씀)
   const deep = id => [...tree.apps(id), ...tree.subs(id).flatMap(d => deep(d.id))];
   // 검색 중에는 폴더를 풀어서 앱만 보여 줌
-  const tiles = q ? all.filter(r => r.name.toLowerCase().includes(q)).map(appOf) : tree.apps(null).map(appOf);
+  // 검색칸은 영어 전용이라 한글 이름은 같은 자판 자리의 영문으로 바꿔 견줌
+  const tiles = q ? all.filter(r => r.name.toLowerCase().includes(q) || toEng(r.name).toLowerCase().includes(searched())).map(appOf) : tree.apps(null).map(appOf);
   if (!q) for (const d of tree.subs(null)) {
     const inside = deep(d.id);
     tiles.push({ id: d.id, items: tree.items(d.id), name: d.name, fav: inside.some(r => r.fav),
@@ -124,7 +139,7 @@ async function render() {
   }
   tiles.sort(byOrder);
   $('empty').hidden = tiles.length > 0;
-  $('empty').textContent = all.length ? '검색 결과가 없습니다.' : '검색창 옆 + 버튼에서 "파일 열기"를 눌러 .html 파일을 추가하세요.';
+  $('empty').textContent = all.length ? '검색 결과가 없습니다.' : '앱을 받는 중입니다. 인터넷에 연결해 주세요.';
   $('list').replaceChildren(...tiles.map(t => t.rec ? appTile(t.rec) : dirTile('f' + t.id, t.name, t.items, () => openFolder(t.id))));
 }
 
@@ -175,51 +190,6 @@ async function renameIndexFiles() {
     await save(rec);
   }
 }
-
-$('add').onclick = () => $('picker').click();
-$('picker').onchange = async e => {
-  try {
-    const picked = [...e.target.files];
-    const images = picked.filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|svg|ico|webp|gif)$/i.test(f.name));
-    const pages = picked.filter(f => !images.includes(f));
-    const iconFor = async html => {
-      const wanted = iconPaths(html).map(p => p.split('/').pop().toLowerCase());
-      const match = images.find(i => wanted.includes(i.name.toLowerCase()))
-        || (pages.length === 1 && images.length === 1 ? images[0] : null);
-      return match ? imageData(match) : '';
-    };
-    if (images.length && !pages.length) say('아이콘 그림은 html 파일과 함께 골라 주세요.');
-    for (const f of pages) {
-      const html = decode(await f.arrayBuffer());
-      const all = await load();
-      const index = isIndex(f.name);
-      const title = index ? titleOf(html) : '';
-      const old = all.find(index
-        ? r => r.html === html || (title && isIndex(r.fileName || 'index.html') && titleOf(r.html) === title)
-        : r => (r.fileName || r.name) === f.name);
-      if (old && await ask(`"${old.name}"이(가) 이미 있습니다.\n내용만 새로 바꿀까요? (저장된 입력은 유지)\n취소하면 따로 추가합니다.`)) {
-        old.html = html;
-        const own = await iconFor(html);
-        if (own) { old.icon = own; old.emoji = ''; old.customIcon = true; }
-        else if (!old.customIcon) old.icon = await findIcon(html);
-        await save(old);
-        if (tabs.has(old.id)) mount(tabs.get(old.id));
-      } else {
-        let name = f.name;
-        if (index) name = title || (await ask('제목이 없는 index.html입니다. 목록에 표시할 이름:', { input: '' }) || '').trim() || f.name;
-        const rec = { name: unique(name, all), fileName: f.name, html, store: {} };
-        const own = await iconFor(html);
-        rec.icon = own || await findIcon(html);
-        if (own) rec.customIcon = true;
-        await save(rec);
-      }
-    }
-  } catch (err) {
-    say('파일을 저장하지 못했습니다: ' + err.message);
-  }
-  e.target.value = '';
-  render();
-};
 
 // 아이패드는 touch-action 만으로는 두 번 터치에 화면이 움직일 수 있어, 두 번째 터치의 기본 동작을 막음.
 // 버튼·입력칸은 그대로 두고, 손가락이 움직인 경우(스크롤)도 그대로 둠. pointer 이벤트에는 영향 없음.
@@ -274,7 +244,17 @@ function shim(initial, key) {
   });
 }
 
+// txt 파일은 글자 그대로 보여 주기만 함 (안의 태그는 실행되지 않음)
+function textPage(text) {
+  const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<style>:root{color-scheme:light dark}body{margin:0;padding:20px;font:16px/1.6 ui-monospace,monospace}' +
+    'pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}p{opacity:.5}</style>' +
+    (text ? `<pre>\n${safe}</pre>` : '<p>빈 파일</p>');
+}
+
 function build(rec, nonce) {
+  if (rec.txt) return textPage(rec.html);
   const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
   const script = `<script>(${shim})(${json(rec.store)},${json(nonce)});(${guardDoubleTap})()<\/script>`;
   const doctype = rec.html.match(/^\s*(<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i);
@@ -297,11 +277,22 @@ function mount(tab) {
   show();
 }
 
+// 화면에서 가려진 앱에 알려 줌 (사진 보관함처럼 다시 잠가야 하는 앱이 씀)
+function tellHidden(shown) {
+  for (const [id, t] of tabs) if (id !== shown) t.frame.contentWindow?.postMessage({ viewerTab: 'hide' }, '*');
+}
+
+// 지금 보고 있는 앱이 화면을 꽉 채워 달라고 하면 윗줄을 감춤 (사진 크게 보기)
+addEventListener('message', e => {
+  if (typeof e.data?.viewerFull !== 'boolean' || e.source !== tabs.get(current)?.frame.contentWindow) return;
+  $('view').classList.toggle('full', e.data.viewerFull);
+});
+
 function show() {
+  $('view').classList.remove('full');
+  tellHidden(current);
   for (const [id, t] of tabs) t.frame.classList.toggle('on', id === current);
   drawTabs();
-  drawLive();
-  if (!$('panel').hidden) openNotes(current);
 }
 
 function drawTabs() {
@@ -338,9 +329,10 @@ function closeTab(id) {
 }
 
 async function home(yes) {
-  $('panel').hidden = true;
   if (!yes) { $('view').hidden = false; $('home').hidden = true; return; }
   const rec = tabs.get(current)?.rec;
+  tellHidden(null);
+  $('view').classList.remove('full');
   $('home').hidden = false;
   $('proxy').blur();
   for (const [id, t] of [...tabs]) if (t.rec.terminal) closeTab(id); // 홈에 오면 터미널은 닫힘
@@ -363,6 +355,7 @@ function run(rec, from) {
   mount(tab);
 }
 
+
 addEventListener('message', e => {
   const tab = [...tabs.values()].find(t => e.source === t.frame.contentWindow);
   if (!tab || !e.data || e.data.key !== tab.nonce) return;
@@ -370,7 +363,7 @@ addEventListener('message', e => {
   save(tab.rec).catch(() => say('입력 내용을 저장하지 못했습니다. 저장 공간을 확인해 주세요.'));
 });
 
-// ── 앱이 맡기는 파일 (Blob) ── 백업에는 넣지 않음
+// ── 앱이 맡기는 파일 (Blob) ──
 const filesOf = id => IDBKeyRange.bound([id], [id, []]);
 const appFiles = mode => db.transaction('appfiles', mode).objectStore('appfiles');
 const dropFiles = id => req(appFiles('readwrite').delete(filesOf(id)));
@@ -420,11 +413,25 @@ if ('serviceWorker' in navigator) {
 sortable($('tabs'), '.tab', {
   canDrag: () => tabs.size > 1,
   onDrop: els => {
-    const next = els.map(t => Number(t.dataset.id)).map(id => [id, tabs.get(id)]);
+    const next = els.map(el => [...tabs].find(([id]) => String(id) === el.dataset.id));
     tabs.clear(); // 화면(iframe)은 옮기지 않으므로 보던 상태가 유지됨
     for (const [id, t] of next) tabs.set(id, t);
     drawTabs();
   }
 });
 
-$('search').oninput = () => render();
+// 앱 검색은 영어 전용 (한/영을 바꿔도 같은 자리의 영문자가 들어감)
+$('search').addEventListener('keydown', e => {
+  const k = /^Key([A-Z])$/.exec(e.code);
+  if (!k || e.ctrlKey || e.metaKey || e.altKey || /^[A-Za-z]$/.test(e.key)) return;
+  e.preventDefault();
+  const el = $('search'), c = e.shiftKey ? k[1] : k[1].toLowerCase();
+  // type="search" 와 inputmode="email" 조합에서도 커서 자리에 넣음
+  el.setRangeText(c, el.selectionStart, el.selectionEnd, 'end');
+  render();
+});
+$('search').oninput = () => {
+  const el = $('search'), out = toEng(el.value);
+  if (out !== el.value) el.value = out;
+  render();
+};

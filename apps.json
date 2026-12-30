@@ -1,6 +1,7 @@
 [
   { "file": "geometry_run.html", "add": true },
   { "file": "line_drop.html", "add": true },
-  { "file": "mathemia.html", "add": true },
-  { "file": "music-player.html", "add": true }
+  { "file": "music-player.html", "add": true },
+  { "file": "space_shooting.html", "add": true },
+  { "file": "starlight_dash.html", "add": true }
 ]

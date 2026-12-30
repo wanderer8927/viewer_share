@@ -43,10 +43,6 @@ document.addEventListener('click', e => {
   $('more').setAttribute('aria-expanded', open);
 });
 
-$('home').addEventListener('click', e => {
-  if (!$('panel').hidden && !e.target.closest('#homeNotes')) $('panel').hidden = true;
-});
-
 // ── 길게 눌러 뜨는 메뉴 (단계별) ──
 const LINE = {
   '즐겨찾기': 'M12 4l2.4 5 5.4.7-4 3.800 1 5.4-4.800-2.700-4.800 2.700 1-5.400-4-3.800 5.400-.7z',
@@ -87,7 +83,7 @@ function menu(rec) {
   const page = (title, rows, back) => {
     $('menuTitle').textContent = title;
     $('menuApp').replaceChildren(...(back ? [] : [iconEl(rec)]));
-    $('menuVer').textContent = back ? '' : appVersion(rec.html);
+    $('menuVer').textContent = back ? '' : rec.txt ? '' : appVersion(rec.html);
     $('menuBack').hidden = !back;
     $('menuBack').onclick = back || null;
     $('menuItems').replaceChildren(...rows.map(([text, fn, more, cls]) => {
@@ -100,15 +96,8 @@ function menu(rec) {
   };
   const rename = async () => {
     const name = (await ask('새 이름', { input: rec.name }) || '').trim();
-    if (name) { rec.name = name; renameNotes(rec); return done(); }
+    if (name) { rec.name = name; return done(); }
   };
-  const replace = () => pick($('replacePicker'), async f => {
-    rec.html = decode(await f.arrayBuffer());
-    if (!rec.customIcon) rec.icon = await findIcon(rec.html);
-    await done();
-    if (tabs.has(rec.id)) mount(tabs.get(rec.id));
-    await say('파일을 교체했습니다.');
-  });
   const icons = () => page('아이콘', [
     ['GitHub에서 가져오기', async () => {
       const input = await ask('저장소 (아이디/저장소)', { input: rec.repo || '' });
@@ -133,7 +122,6 @@ function menu(rec) {
   ], settings);
   const settings = () => page('설정', [
     ['이름 변경', rename],
-    ['파일 교체 (입력 내용 유지)', replace],
     ['아이콘', icons, true],
     ['자동 업데이트', sources, true]
   ], main);
@@ -162,10 +150,8 @@ function menu(rec) {
 
 // ── 삭제와 되돌리기 ──
 async function removeApp(rec) {
-  const noteIds = groups.filter(g => g.fileId === rec.id).map(g => g.id);
   closeTab(rec.id);
   await req(files('readwrite').delete(rec.id));
-  await detachNotes(rec.id);
   await render();
   await drawFolder();
   const toast = el('div', 'toast', `"${label(rec)}" 삭제`);
@@ -176,8 +162,6 @@ async function removeApp(rec) {
   undo.onclick = async () => {
     clearTimeout(timer); toast.remove();
     await save(rec);
-    for (const g of groups) if (noteIds.includes(g.id)) g.fileId = rec.id;
-    await saveNotes();
     await render();
     await drawFolder();
   };
@@ -195,7 +179,7 @@ const saveDirsOf = (term, list) => term ? saveTermDirs(list) : saveDirs(list);
 function folderTree(all, dirs, term) {
   const ids = new Set(dirs.map(d => d.id));
   const at = id => id && ids.has(id) ? id : null;
-  const apps = parent => all.filter(r => !r.terminal && !!r.term === term && at(r.folder) === parent);
+  const apps = parent => all.filter(r => !r.terminal && !r.hidden && !!r.term === term && at(r.folder) === parent);
   const subs = (parent, seen = new Set()) => dirs.filter(d => at(d.parent) === parent && !seen.has(d.id)
     && (!d.auto || apps(d.id).length || subs(d.id, new Set([...seen, d.id])).length));
   const items = parent => [...subs(parent).map(dir => ({ dir, name: dir.name, order: dir.order })),
@@ -255,7 +239,7 @@ function dirTile(key, name, items, action) {
 async function drawFolder() {
   if (!opened) return;
   const { term, id } = opened;
-  const all = (await load()).filter(r => !r.terminal);
+  const all = (await load()).filter(r => !r.terminal && !r.hidden);
   const dirs = await dirsOf(term);
   const tree = folderTree(all, dirs, term);
   const dir = dirs.find(d => d.id === id);
@@ -279,8 +263,8 @@ async function openFolder(key) {
   await drawFolder();
   if (!opened) return;
   $('folder').hidden = false;
-  $('folderPanel').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  $('folderPanel').animate([{ transform: 'scale(.86)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 320, easing: 'cubic-bezier(.22,.9,.3,1)' });
 }
 function closeFolder() { opened = null; $('folder').hidden = true; }
 
@@ -290,6 +274,9 @@ async function saveHomeOrder(keys) {
   for (const d of dirs) { const i = keys.indexOf('f' + d.id); if (i >= 0) d.order = i; }
   await saveDirs(dirs);
   if (keys.includes('f' + TERM)) await req(meta('readwrite').put(keys.indexOf('f' + TERM), 'termorder'));
+  await saveAppOrder(keys);
+}
+async function saveAppOrder(keys) {
   for (const rec of await load()) {
     const i = keys.indexOf('a' + rec.id);
     if (i >= 0) { rec.order = i; await save(rec); }
@@ -431,9 +418,7 @@ sortable($('list'), 'li', {
   onDrop: async (els, { el: held, merge, cancelled }) => {
     if (cancelled) return render();
     if (merge) await addToFolder(held.dataset.key, merge.dataset.key);
-    else {
-      await saveHomeOrder(els.map(li => li.dataset.key));
-    }
+    else await saveHomeOrder(els.map(li => li.dataset.key));
     await render();
   }
 });
@@ -451,10 +436,7 @@ sortable($('folderList'), 'li', {
       const keys = els.map(li => li.dataset.key).filter(k => k !== 'back');
       const { term } = opened;
       await saveDirsOf(term, (await dirsOf(term)).map(d => keys.includes('f' + d.id) ? { ...d, order: keys.indexOf('f' + d.id) } : d));
-      for (const rec of await load()) {
-        const i = keys.indexOf('a' + rec.id);
-        if (i >= 0) { rec.order = i; await save(rec); }
-      }
+      await saveAppOrder(keys);
     }
     await render();
     await drawFolder();
@@ -513,10 +495,6 @@ function applyWall() {
   document.documentElement.dataset.sky = (theme === 'auto' ? autoDay : theme === 'light') ? 'day' : 'night';
   // 시간 배경에서는 버튼·아이콘 강조색도 하늘을 따라감 (다른 배경은 기본색)
   const style = document.documentElement.style, bright = document.documentElement.dataset.sky === 'day';
-  if (live) {
-    style.setProperty('--accent', bright ? `color-mix(in srgb, ${dark} 85%, #000)` : `color-mix(in srgb, ${light} 75%, #fff)`);
-    style.setProperty('--accent-ink', bright ? '#fff' : '#1d1a38');
-  } else { style.removeProperty('--accent'); style.removeProperty('--accent-ink'); }
   // 밝은 배경은 바탕을 뒤에 깔고 그 위에 구름을 흘려보냄
   const cloudy = pale && !wall.photo && !live;
   $('clouds').hidden = !cloudy;
@@ -528,6 +506,17 @@ function applyWall() {
   document.documentElement.style.setProperty('--icon-a', a);
   document.documentElement.style.setProperty('--icon-b', b);
   document.documentElement.style.setProperty('--folder', folderArt(a, b, pale));
+  // 버튼·아이콘 강조색은 배경을 따라감. 시간 배경이 아니면 수정 노트 같은 창의 바탕색도 함께 (첫 번째 보랏빛은 원래 색)
+  for (const v of ['--accent', '--accent-ink', '--bg', '--card']) style.removeProperty(v);
+  if (live || wall.photo || wall.preset) {
+    style.setProperty('--accent', bright ? `color-mix(in srgb, ${b} 85%, #000)` : `color-mix(in srgb, ${a} 75%, #fff)`);
+    style.setProperty('--accent-ink', bright ? '#fff' : '#1d1a38');
+    if (!live) {
+      const base = wall.photo ? wall.tint : tint;
+      style.setProperty('--bg', bright ? `color-mix(in srgb, ${base} 9%, #fff)` : `color-mix(in srgb, ${base} 55%, #000)`);
+      style.setProperty('--card', bright ? '#fff' : `color-mix(in srgb, ${base} 90%, #fff)`);
+    }
+  }
 }
 async function setWall(next) {
   wall = next;
@@ -604,17 +593,21 @@ $('wallPhoto').onclick = () => {
 };
 
 // ── 앱 열고 닫는 효과 ──
-let zoom = null;
+let zoom = null, corner = null; // corner 는 zoom 을 취소하면 함께 취소됨
 function zoomView(rect, opening) {
   zoom?.cancel();
   if (!rect?.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
   const small = {
     transform: `translate(${rect.left}px,${rect.top}px) scale(${rect.width / innerWidth},${rect.height / innerHeight})`,
-    opacity: 0, borderRadius: '80px'
+    opacity: 0
   };
-  const full = { transform: 'none', opacity: 1, borderRadius: '0px' };
-  zoom = $('view').animate(opening ? [small, full] : [full, small],
-    { duration: opening ? 320 : 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  const full = { transform: 'none', opacity: 1 };
+  const timing = { duration: opening ? 360 : 280, easing: 'cubic-bezier(.22,.9,.3,1)' };
+  zoom = $('view').animate(opening ? [small, full] : [full, small], timing);
+  // 둥근 모서리는 따로: 함께 움직이면 크기·투명도까지 화면을 매번 다시 그려 끊겨 보임
+  const round = [{ borderRadius: '80px' }, { borderRadius: '0px' }];
+  corner = $('view').animate(opening ? round : round.reverse(), timing);
+  zoom.oncancel = () => corner.cancel();
   return zoom.finished.then(() => true, () => false);
 }
 const homeIcon = rec => rec && $('list')

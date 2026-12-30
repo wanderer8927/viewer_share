@@ -12,10 +12,22 @@ body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inse
 header{display:flex;gap:8px;align-items:flex-end;padding:6px 8px 0;background:#202020;font-size:13px}
 header .tab{background:#0c0c0c;padding:8px 16px;border-radius:8px 8px 0 0}
 header span.gap{flex:1}
-header button{background:transparent;padding:6px 10px}
+header button{align-self:center;margin-top:-6px;background:transparent;padding:0 10px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+#bSet svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #mission[hidden]{display:none}
 button{font:inherit;background:#1f2937;color:#e5e7eb;border:0;border-radius:8px;padding:8px 12px}
-#mission{padding:10px 14px;background:#111827;border-bottom:1px solid #1f2937;line-height:1.5;max-height:35%;overflow:auto}
+#mission{padding:10px 14px;background:#111827;border-bottom:1px solid #1f2937;line-height:1.5;max-height:45%;overflow:auto}
+button:active{filter:brightness(1.7)}
+header button[hidden]{display:none}
+#mission:has(.peek:not([hidden])){padding-bottom:4px}
+#mission .peek{margin-top:8px;color:#fbbf24;white-space:pre-wrap;font-size:14px}
+/* 글자 위아래 빈칸을 없애, 버튼~정답과 정답~경계 여백을 글꼴과 상관없이 똑같이 12px 로 */
+@supports (text-box:trim-both cap alphabetic){
+  #mission .peek{text-box:trim-both cap alphabetic;margin-top:12px}
+  #mission .peek:not([hidden]) ~ .peek{margin-top:18px}
+  #mission:has(.peek:not([hidden])){padding-bottom:12px}
+}
+#mission .peek code{font-family:ui-monospace,Menlo,monospace;user-select:text}
 #mission .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #term{flex:1;overflow:auto;padding:10px 12px;font:15px/1.45 "Cascadia Mono",Consolas,ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;cursor:text}
 .p{color:#cccccc}.e{color:#f87171}.ok{color:#fbbf24}
@@ -24,25 +36,29 @@ button{font:inherit;background:#1f2937;color:#e5e7eb;border:0;border-radius:8px;
 #cur{display:inline-block;min-width:1ch;white-space:pre;vertical-align:top;animation:blink 1.06s step-end infinite}
 @keyframes blink{0%{background:#f2f2f2;color:#0c0c0c}50%{background:transparent;color:#5cb3ff}}
 #line.moved #cur{animation:none;background:#f2f2f2;color:#0c0c0c}
+#line #cur.sel{display:inline;animation:none;background:#c8c8c8;color:#0c0c0c}
 #in{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;background:transparent;border:0;outline:0;font:inherit;font-size:16px;opacity:0}
 #keys{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;flex-shrink:0}
 #keys button{font-family:ui-monospace,Menlo,monospace;min-width:44px;white-space:nowrap;flex-shrink:0}
 dialog{background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:14px;width:min(520px,92vw)}
 dialog button{display:block;width:100%;text-align:left;margin:4px 0}
+#dSet{outline:0;padding:16px}
+#dSet button{margin:0}
+#dSet #bReset{margin-top:8px}
 #dCmd table{width:100%;border-collapse:collapse;font-size:14px}
 #dCmd th,#dCmd td{text-align:left;padding:6px 8px;border-bottom:1px solid #374151}
 #dCmd th{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
-#ver{text-align:center;color:#6b7280;font-size:11px;margin-top:14px}
+#ver{text-align:center;color:#6b7280;font-size:11px;line-height:1;margin-top:16px}
 </style>
 </head>
 <body>
-<header><span class="tab">Windows PowerShell</span><span class="gap"></span><button id="bSet" aria-label="설정">⚙</button></header>
+<header><span class="tab">Terminal</span><span class="gap"></span><button id="bPractice">훈련장</button><button id="bSet" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <div id="mission" hidden></div>
 <div id="term"><span id="out"></span><div id="line"><span class="p" id="ps"></span> <span id="typed"></span><span id="cur"> </span><span id="typed2" class="c"></span><input id="in" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="명령 입력"></div></div>
 <div id="keys"></div>
 <dialog id="dList"><div id="list"></div><button data-close>닫기</button></dialog>
 <dialog id="dCmd"><table><tr><th>명령어</th><td>뜻</td></tr><tr><th>dir / ls</th><td>목록 보기</td></tr><tr><th>tree</th><td>폴더 구조 보기 (/f 는 파일까지)</td></tr><tr><th>cd</th><td>폴더 이동</td></tr><tr><th>pwd</th><td>지금 위치 보기</td></tr><tr><th>mkdir / md</th><td>폴더 만들기</td></tr><tr><th>ni</th><td>파일이나 폴더 만들기</td></tr><tr><th>touch</th><td>빈 파일 만들기</td></tr><tr><th>cat / type</th><td>파일 내용 보기</td></tr><tr><th>head / tail</th><td>앞부분 / 뒷부분 보기</td></tr><tr><th>echo</th><td>글자 출력</td></tr><tr><th>cp / copy</th><td>복사</td></tr><tr><th>mv / move</th><td>옮기기</td></tr><tr><th>ren</th><td>이름 바꾸기</td></tr><tr><th>rm / del</th><td>삭제</td></tr><tr><th>rmdir / rd</th><td>빈 폴더 삭제</td></tr><tr><th>grep / sls / findstr</th><td>글자 찾기</td></tr><tr><th>find</th><td>파일 찾기</td></tr><tr><th>sort</th><td>정렬</td></tr><tr><th>uniq</th><td>붙어 있는 중복 줄 없애기</td></tr><tr><th>wc / measure</th><td>줄, 단어 등 세기</td></tr><tr><th>Test-Path</th><td>있는지 확인</td></tr><tr><th>history</th><td>지난 명령 보기</td></tr><tr><th>cls / clear</th><td>화면 지우기</td></tr><tr><th>date</th><td>날짜와 시간</td></tr><tr><th>whoami</th><td>사용자 이름</td></tr><tr><th>hostname</th><td>컴퓨터 이름</td></tr><tr><th>help / man</th><td>도움말</td></tr><tr><th>gcm</th><td>명령어 이름 목록</td></tr><tr><th>practice</th><td>터미널 훈련장 열기</td></tr><tr><th>next</th><td>다음 임무 (훈련장)</td></tr><tr><th>exit</th><td>훈련장에서 나가기</td></tr><tr><th>|</th><td>앞 결과를 뒤 명령에 넘기기</td></tr><tr><th>&gt; / &gt;&gt;</th><td>파일에 덮어쓰기 / 덧붙이기</td></tr><tr><th>; / &amp;&amp;</th><td>이어 실행 / 성공하면 이어 실행</td></tr><tr><th>* / ?</th><td>여러 글자 / 한 글자 대신</td></tr></table><button data-close>닫기</button></dialog>
-<dialog id="dSet"><p>설정</p><button id="bCmd">명령어 표</button><button id="bReset">진행 기록 지우기</button><button data-close>닫기</button><div id="ver">v1.12</div></dialog>
+<dialog id="dSet" tabindex="-1" aria-label="설정"><button id="bCmd">명령어 표</button><button id="bReset">진행 기록 지우기</button><div id="ver">v1.22</div></dialog>
 <script>
 "use strict";
 /*CORE*/
@@ -77,7 +93,7 @@ function fail(m){const e=new Error(m);e.sh=true;throw e;}
 function node(p,cmd){const n=get(p);if(!n)fail(cmd+": "+p+": 그런 파일이나 폴더가 없어");return n;}
 function put(p,n){const q=parentOf(p);if(!q.name||!q.dir||q.dir.t!=="d")fail(p+": 만들 수 없는 경로야");q.dir.c[q.name]=n;}
 const parentPath=p=>norm(p).split("/").slice(0,-1).join("/")||"/";
-const clone=n=>n.t==="f"?Object.assign(F(n.d),{src:n.id||n.src,o:n.o}):D(Object.fromEntries(Object.entries(n.c).map(([k,v])=>[k,clone(v)])));
+const clone=n=>n.t==="f"?Object.assign(F(n.d),{src:n.id||n.src,o:n.o,txt:n.txt}):D(Object.fromEntries(Object.entries(n.c).map(([k,v])=>[k,clone(v)])));
 const lines=s=>{if(!s)return[];const a=s.split("\n");if(a[a.length-1]==="")a.pop();return a;};
 const join=a=>a.length?a.join("\n")+"\n":"";
 
@@ -185,7 +201,7 @@ function tree(n,prefix,files){
 }
 const HELP={
 pwd:"pwd : 지금 폴더 위치",ls:"ls (dir, Get-ChildItem) [-Recurse] [-Force] [-File] [-Directory] [-Name] [-Filter *.txt] [경로] : 목록",tree:"tree [/f] [경로] : 폴더 구조 (/f 는 파일까지)",sls:"sls (Select-String) 패턴 파일 : 글자 찾기 (대소문자 무시)",findstr:"findstr [/i /n /v /s] 패턴 파일 : 글자 찾기",ni:"ni (New-Item) 이름 [-ItemType Directory] [-Value 내용] : 만들기","test-path":"Test-Path 경로 : 있는지 확인",measure:"measure [-Line -Word -Character] : 파이프로 받은 내용 세기",cd:"cd 폴더 : 이동 (.. 위로, ~ 홈)",
-mkdir:"mkdir [-p] 폴더 : 폴더 만들기",touch:"touch 파일 : 빈 파일 만들기",cat:"cat 파일 : 내용 보기",echo:"echo 글자 [> 파일] : 출력, > 는 덮어쓰기, >> 는 덧붙이기",
+mkdir:"mkdir [-p] 폴더 : 폴더 만들기",touch:"touch 파일 : 빈 파일 만들기 (내 뷰어에서는 .txt만)",cat:"cat 파일 : 내용 보기",echo:"echo 글자 [> 파일] : 출력, > 는 덮어쓰기, >> 는 덧붙이기",
 cp:"cp [-r] 원본 대상 : 복사",mv:"mv 원본 대상 : 옮기기, 이름 바꾸기",rm:"rm [-r] [-f] 대상 : 삭제 (휴지통 없음)",rmdir:"rmdir 폴더 : 빈 폴더 삭제",
 head:"head [-n 수] 파일 : 앞부분",tail:"tail [-n 수] 파일 : 뒷부분",wc:"wc [-l] [-w] [-c] 파일 : 줄, 단어, 바이트 수",
 grep:"grep [-i -n -v -c -r] 패턴 파일 : 글자 찾기",find:"find 폴더 [-name '*.txt'] [-type f|d] : 파일 찾기",
@@ -343,11 +359,26 @@ const MISSIONS=[
 {n:"에러 줄 뽑기",g:"server.log 에서 ERROR 줄만 errors.txt 에 저장해.",h:"grep 결과를 > 로 저장.",a:"grep ERROR server.log > errors.txt",f:{[H+"server.log"]:LOG},c:()=>isF("errors.txt","ERROR disk full\nERROR timeout\nERROR disk full\n")&&isF("server.log",LOG)},
 {n:"에러 개수 세기",g:"server.log 의 ERROR 줄이 몇 개인지 숫자만 출력해.",h:"grep 의 -c, 또는 | wc -l",a:"grep -c ERROR server.log",f:{[H+"server.log"]:LOG},c:r=>r.used.includes("grep")&&r.shown.trim()==="3"},
 {n:"흩어진 사진 모으기",g:"downloads 아래 어디에 있든 .jpg 파일을 전부 album 으로 옮겨. 먼저 find 로 위치를 찾아.",h:"find downloads -name '*.jpg' 로 찾고, mv 에 원본을 여러 개 적어.",a:"mv downloads/a.jpg downloads/trip/b.jpg album/",f:{[H+"downloads/a.jpg"]:"a",[H+"downloads/trip/b.jpg"]:"b",[H+"downloads/trip/note.txt"]:"n",[H+"album"]:null},c:()=>isF("album/a.jpg","a")&&isF("album/b.jpg","b")&&no("downloads/a.jpg")&&no("downloads/trip/b.jpg")&&isF("downloads/trip/note.txt","n")},
-{n:"중복 없는 명단",g:"visitors.txt 의 중복 이름을 없애고 가나다순으로 unique.txt 에 저장해.",h:"sort 와 uniq 를 | 로 이어. 순서가 중요해.",a:"sort visitors.txt | uniq > unique.txt",f:{[H+"visitors.txt"]:"minji\nhaon\nminji\nseo\nhaon\n"},c:()=>isF("unique.txt","haon\nminji\nseo\n")}
+{n:"중복 없는 명단",g:"visitors.txt 의 중복 이름을 없애고 가나다순으로 unique.txt 에 저장해.",h:"sort 와 uniq 를 | 로 이어. 순서가 중요해.",a:"sort visitors.txt | uniq > unique.txt",f:{[H+"visitors.txt"]:"minji\nhaon\nminji\nseo\nhaon\n"},c:()=>isF("unique.txt","haon\nminji\nseo\n")},
+{n:"폴더째 지우기",g:"old 폴더를 안의 파일까지 통째로 지워.",h:"rm 에 폴더까지 지우는 옵션이 있어.",a:"rm -r old",f:{[H+"old/a.txt"]:"a",[H+"old/sub/b.txt"]:"b",[H+"keep.txt"]:"k\n"},c:()=>no("old")&&isF("keep.txt","k\n")},
+{n:"폴더 통째로 복사",g:"site 폴더를 site_backup 이라는 이름으로 복사해. 원본은 남겨야 해.",h:"폴더를 복사할 때는 cp 에 옵션이 필요해.",a:"cp -r site site_backup",f:{[H+"site/index.html"]:"<h1>hi</h1>\n",[H+"site/css/main.css"]:"p{}\n"},c:()=>isF("site/index.html","<h1>hi</h1>\n")&&isF("site_backup/index.html","<h1>hi</h1>\n")&&isF("site_backup/css/main.css","p{}\n")},
+{n:"뒤에 덧붙이기",g:"shopping.txt 의 내용은 그대로 두고 마지막에 eggs 한 줄을 추가해.",h:"> 는 덮어써. 덧붙이는 기호는 따로 있어.",a:"echo eggs >> shopping.txt",f:{[H+"shopping.txt"]:"milk\n"},c:()=>isF("shopping.txt","milk\neggs\n")},
+{n:"앞부분만 보기",g:"big.txt 의 처음 3줄만 화면에 출력해.",h:"head 에 -n 과 줄 수.",a:"head -n 3 big.txt",f:{[H+"big.txt"]:"1\n2\n3\n4\n5\n6\n"},c:r=>r.used.includes("head")&&r.shown==="1\n2\n3\n"},
+{n:"최근 기록 저장",g:"server.log 의 마지막 2줄을 last.txt 에 저장해.",h:"tail 결과를 > 로 저장.",a:"tail -n 2 server.log > last.txt",f:{[H+"server.log"]:LOG},c:()=>isF("last.txt","ERROR disk full\nINFO done\n")},
+{n:"여러 파일 합치기",g:"part1.txt 와 part2.txt 를 순서대로 이어 book.txt 를 만들어.",h:"cat 에 파일을 두 개 적고 > 로 저장.",a:"cat part1.txt part2.txt > book.txt",f:{[H+"part1.txt"]:"one\n",[H+"part2.txt"]:"two\n"},c:()=>isF("book.txt","one\ntwo\n")},
+{n:"깊은 폴더 한 번에",g:"school 안에 math, 그 안에 homework 폴더를 명령 한 번으로 만들어.",h:"mkdir 에 중간 폴더까지 만드는 옵션이 있어.",a:"mkdir -p school/math/homework",f:{},c:()=>{const n=get(H+"school/math/homework");return!!n&&n.t==="d";}},
+{n:"로그 보관",g:"archive 폴더를 만들고 .log 파일을 모두 그 안으로 옮겨.",h:"mkdir 다음에 mv 와 *",a:"mkdir archive && mv *.log archive/",f:{[H+"a.log"]:"a",[H+"b.log"]:"b",[H+"readme.txt"]:"r"},c:()=>no("a.log")&&no("b.log")&&isF("archive/a.log","a")&&isF("archive/b.log","b")&&isF("readme.txt","r")},
+{n:"한 글자만 다른 파일",g:"log1.txt 와 log2.txt 만 한 번에 지워. log10.txt 는 남겨.",h:"? 는 딱 한 글자를 뜻해.",a:"rm log?.txt",f:{[H+"log1.txt"]:"",[H+"log2.txt"]:"",[H+"log10.txt"]:"x"},c:()=>no("log1.txt")&&no("log2.txt")&&isF("log10.txt","x")},
+{n:"대소문자 가리지 않기",g:"app.log 에서 warn 이 들어간 줄을 대소문자 상관없이 모두 warn.txt 에 저장해.",h:"grep 의 -i",a:"grep -i warn app.log > warn.txt",f:{[H+"app.log"]:"WARN a\nok\nwarn b\nWarn c\n"},c:()=>isF("warn.txt","WARN a\nwarn b\nWarn c\n")},
+{n:"필요 없는 줄 빼기",g:"app.log 에서 DEBUG 줄을 뺀 나머지를 clean.txt 에 저장해.",h:"grep 의 -v 는 반대로 골라.",a:"grep -v DEBUG app.log > clean.txt",f:{[H+"app.log"]:"start\nDEBUG x\nrun\nDEBUG y\nend\n"},c:()=>isF("clean.txt","start\nrun\nend\n")},
+{n:"몇 번째 줄인지 찾기",g:"code.js 에서 TODO 가 있는 줄을 줄 번호와 함께 출력해.",h:"grep 의 -n",a:"grep -n TODO code.js",f:{[H+"code.js"]:"let a=1;\n// TODO fix\nlet b=2;\n// TODO test\n"},c:r=>r.used.includes("grep")&&r.shown==="2:// TODO fix\n4:// TODO test\n"},
+{n:"문서 목록 만들기",g:"지금 폴더 아래 어디에 있든 .md 파일의 경로를 모두 list.txt 에 저장해.",h:"find . -name 뒤에 '*.md'",a:"find . -name '*.md' > list.txt",f:{[H+"a.md"]:"",[H+"docs/b.md"]:"",[H+"docs/c.txt"]:""},c:()=>{const n=get(H+"list.txt");if(!n||n.t!=="f")return false;const l=lines(n.d);return l.length===2&&l.some(x=>x.endsWith("a.md"))&&l.some(x=>x.endsWith("b.md"));}},
+{n:"최고 점수",g:"scores.txt 에서 가장 큰 점수 하나만 top.txt 에 저장해.",h:"sort 의 -n -r 다음에 | head",a:"sort -nr scores.txt | head -n 1 > top.txt",f:{[H+"scores.txt"]:"75\n100\n9\n88\n"},c:()=>isF("top.txt","100\n")},
+{n:"몇 번 나왔는지 세기",g:"fruits.txt 의 과일이 각각 몇 번 나왔는지 count.txt 에 저장해.",h:"sort 한 뒤 uniq -c",a:"sort fruits.txt | uniq -c > count.txt",f:{[H+"fruits.txt"]:"kiwi\napple\nkiwi\nkiwi\n"},c:()=>isF("count.txt","1 apple\n3 kiwi\n")}
 ];
 // ── 내 뷰어(실제) 모드: 뷰어의 앱을 파일로, 폴더를 폴더로 ──
 function mount(tree){
-  const file=a=>Object.assign(F(a.html),{id:a.id,o:a.html});
+  const file=a=>Object.assign(F(a.html),{id:a.id,o:a.html,txt:a.txt});
   const me=D();
   const fill=(n,apps,dirs)=>{apps.forEach(a=>n.c[a.name]=file(a));(dirs||[]).forEach(d=>{const c=n.c[d.name]=D();c.id=d.id;fill(c,d.apps,d.dirs);});};
   fill(me,tree.root,tree.dirs);
@@ -357,9 +388,12 @@ function unmount(){
   const home=root.c.home,me=home&&home.c.me;
   if(!me||me.t!=="d"||Object.keys(root.c).length!==1||Object.keys(home.c).length!==1)fail("홈(~) 밖에는 만들거나 옮길 수 없어");
   const app=(name,n)=>{
-    if(!n.id&&!n.src)fail(name+": 새 파일 만들기는 아직 안 돼");
-    if(n.d!==n.o)fail(name+": 앱 내용 고치기는 아직 안 돼");
-    return n.id?{id:n.id,name}:{src:n.src,name};
+    const made=!n.id&&!n.src; // 터미널에서 새로 만든 파일은 .txt만 저장
+    if(made&&!/\.txt$/i.test(name))fail(name+": 새 파일은 .txt만 만들 수 있어");
+    if(!made&&!n.txt&&n.d!==n.o)fail(name+": 앱 내용 고치기는 아직 안 돼");
+    const out=n.id?{id:n.id,name}:{src:n.src,name};
+    if((made||n.txt)&&n.d!==n.o)out.text=n.d;
+    return out;
   };
   const walk=n=>{const apps=[],dirs=[];
     for(const [name,c] of Object.entries(n.c)){if(c.t==="f")apps.push(app(name,c));else dirs.push(Object.assign({id:c.id,name},walk(c)));}
@@ -367,7 +401,7 @@ function unmount(){
   const top=walk(me);
   return{root:top.apps,dirs:top.dirs};
 }
-const stamp=t=>{const apps=l=>l.map(a=>[a.id,a.src,a.name]).sort();const dir=d=>[d.id||"",d.name,apps(d.apps),(d.dirs||[]).map(dir).sort()];return JSON.stringify([apps(t.root),t.dirs.map(dir).sort()]);};
+const stamp=t=>{const apps=l=>l.map(a=>[a.id,a.src,a.name,a.text]).sort();const dir=d=>[d.id||"",d.name,apps(d.apps),(d.dirs||[]).map(dir).sort()];return JSON.stringify([apps(t.root),t.dirs.map(dir).sort()]);};
 /*ENDCORE*/
 const $=id=>document.getElementById(id);
 const KEY="terminalDojo.v1";
@@ -398,33 +432,44 @@ function tellCwd(){
 async function openShell(){
   cur=SHELL;cwd=HOME;
   if(linked){setup({});mount(await call("tree"));}else setup(SANDBOX());
-  $("mission").hidden=true;$("out").textContent="";
-  print("Windows PowerShell 스타일 터미널\nhelp : 명령어, practice : 연습 임무\n\n");$("ps").textContent=prompt_();tellCwd();
+  $("mission").hidden=true;$("bPractice").hidden=false;$("out").textContent="";
+  print("Terminal\nhelp : 명령어, practice(또는 위의 훈련장) : 연습 임무\n\n");$("ps").textContent=prompt_();tellCwd();
 }
-function load(i){
+const title=()=>"임무 "+(cur+1)+"/"+MISSIONS.length+" · "+MISSIONS[cur].n+(save.done.includes(cur)?" ✔":"")+" (완료 "+save.done.filter(i=>MISSIONS[i]).length+"개)\n"+MISSIONS[cur].g;
+// 힌트·정답은 임무 안에서 펴고 접음
+function peek(label,text,code){
+  const out=document.createElement("div");out.className="peek";out.hidden=true;
+  const body=document.createElement(code?"code":"span");body.textContent=text;out.append(label+": ",body);
+  const b=btn(label+" 보기",()=>{out.hidden=!out.hidden;b.textContent=label+(out.hidden?" 보기":" 접기");b.setAttribute("aria-expanded",!out.hidden);});
+  b.setAttribute("aria-expanded",false);
+  return[b,out];
+}
+function load(i,again){
   cur=i;solved=false;save.cur=i;persist();
   const m=MISSIONS[i];cwd=HOME;setup(m.f);
-  const box=$("mission");box.textContent="";box.hidden=false;
-  const t=document.createElement("div");t.textContent="임무 "+(i+1)+"/"+MISSIONS.length+" · "+m.n+(save.done.includes(i)?" (완료)":"")+"\n"+m.g;t.style.whiteSpace="pre-wrap";box.appendChild(t);
+  const box=$("mission");box.textContent="";box.hidden=false;box.scrollTop=0;$("bPractice").hidden=true;
+  const t=document.createElement("div");t.id="mTitle";t.textContent=title();t.style.whiteSpace="pre-wrap";box.appendChild(t);
+  const[bh,hint]=peek("힌트",m.h),[ba,ans]=peek("정답",m.a,true);
   const row=document.createElement("div");row.className="row";
-  row.append(btn("힌트",()=>print("힌트: "+m.h+"\n","ok")),btn("정답 보기",()=>print("정답 예시: "+m.a+"\n","ok")),btn("처음부터",()=>load(i)),btn("임무 목록",showList),btn("나가기",()=>openShell().catch(e=>print(e.message+"\n","e"))));
+  row.append(bh,ba,btn("처음부터",()=>load(i,true)));
+  if(i>0)row.append(btn("이전 임무",()=>load(i-1)));
   if(i+1<MISSIONS.length)row.append(btn("다음 임무",()=>load(i+1)));
-  box.appendChild(row);
-  $("out").textContent="";$("ps").textContent=prompt_();
+  row.append(btn("임무 목록",showList),btn("나가기",()=>openShell().catch(e=>print(e.message+"\n","e"))));
+  row.querySelectorAll("button").forEach(b=>b.onpointerdown=e=>e.preventDefault()); // 키보드가 내려가지 않게
+  box.append(row,hint,ans);
+  $("out").textContent="";$("ps").textContent=prompt_();tellCwd();
+  if(again)print("처음 상태로 되돌렸어.\n","ok");
 }
 async function enter(){
   if(busy)return;busy=true;fixLang();
-  const typed=$("in").value;
   try{await handle();}catch(e){print(e.message+"\n","e");}
-  gap(typed);
+  gap();
   busy=false;$("ps").textContent=prompt_();tellCwd();
 }
-// 출력이 있으면 다음 입력줄 앞에 한 줄 띄움
-function gap(typed){
-  const t=$("out").textContent,last=t.slice(t.lastIndexOf("PS C:"));
-  if(!typed.trim()||!t||t.endsWith("\n\n"))return;
-  const at=last.indexOf("> "+typed+"\n");
-  if(at<0||at+typed.length+3<last.length)print("\n");
+// 다음 입력줄 앞에는 출력이 없어도 항상 한 줄 띄움
+function gap(){
+  const t=$("out").textContent;
+  if(t&&!t.endsWith("\n\n"))print("\n");
 }
 async function handle(){
   const v=$("in").value;$("in").value="";
@@ -442,7 +487,7 @@ async function handle(){
     if(r.out)print(r.out.endsWith("\n")?r.out:r.out+"\n");
     if(r.err)print(r.err,"e");
     const m=MISSIONS[cur];
-    if(m&&!solved&&!r.err&&m.c(r)){solved=true;if(!save.done.includes(cur))save.done.push(cur);
+    if(m&&!solved&&!r.err&&m.c(r)){solved=true;if(!save.done.includes(cur))save.done.push(cur);$("mTitle").textContent=title();
       print("✔ 성공! "+(cur+1<MISSIONS.length?"next 를 치면 다음 임무.":"마지막 임무까지 끝.")+"\n","ok");}
     if(real){
       try{const want=unmount();if(stamp(want)!==before){const res=await call("apply",{tree:want});res.notes.forEach(n=>print(n+"\n","ok"));}}
@@ -457,9 +502,11 @@ function complete(){
   fixLang();
   const el=$("in"),pos=el.selectionStart,head=el.value.slice(0,pos);
   const raw=head.match(/"[^"]*$|'[^']*$|[^\s|;>&"']*$/)[0],word=raw.replace(/^["']/,"").replace(/\\/g,"/"),i=word.lastIndexOf("/"),dir=word.slice(0,i+1),base=word.slice(i+1);
-  const first=/(^|[|;&])\s*$/.test(head.slice(0,head.length-raw.length))&&i<0;
+  let first=/(^|[|;&])\s*$/.test(head.slice(0,head.length-raw.length))&&i<0;
+  const find=()=>{const n=first?null:get(dir||".");return(first?Object.keys(CMD).concat("clear","Get-ChildItem","Set-Location","Get-Content","Copy-Item","Move-Item","Rename-Item","Remove-Item","New-Item","Select-String"):n&&n.t==="d"?Object.keys(n.c).filter(k=>base[0]==="."||k[0]!=="."):[]).filter(k=>k.toLowerCase().startsWith(base.toLowerCase())).sort();};
+  let list=find();
+  if(first&&!list.length){first=false;list=find();} // 맞는 명령어가 없으면 파일·폴더 이름
   const n=first?null:get(dir||".");
-  const list=(first?Object.keys(CMD).concat("clear","Get-ChildItem","Set-Location","Get-Content","Copy-Item","Move-Item","Rename-Item","Remove-Item","New-Item","Select-String"):n&&n.t==="d"?Object.keys(n.c).filter(k=>base[0]==="."||k[0]!=="."):[]).filter(k=>k.toLowerCase().startsWith(base.toLowerCase())).sort();
   if(!list.length)return;
   let com=list[0];list.forEach(k=>{while(!k.toLowerCase().startsWith(com.toLowerCase()))com=com.slice(0,-1);});
   const full=list.length===1,dirHit=full&&!first&&n.c[com].t==="d";
@@ -470,19 +517,21 @@ function complete(){
   el.setRangeText(text,pos-raw.length,pos,"end");
 }
 $("in").addEventListener("keydown",e=>{
+  // 한글 자판에서는 Shift를 눌러도 대문자가 안 생기는 글자(h 등)가 있어, 누른 자리의 영문 대문자를 직접 넣음
+  const k=/^Key([A-Z])$/.exec(e.code);
+  if(k&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^[A-Za-z]$/.test(e.key)){e.preventDefault();insert(k[1]);paint();return;}
   if(e.isComposing)return;
   if(e.key==="Enter"){e.preventDefault();enter();}
-  else if(e.key==="ArrowUp"){e.preventDefault();move(-1);}
-  else if(e.key==="ArrowDown"){e.preventDefault();move(1);}
+  else if(e.key==="ArrowUp"&&!e.shiftKey){e.preventDefault();move(-1);}
+  else if(e.key==="ArrowDown"&&!e.shiftKey){e.preventDefault();move(1);}
   else if(e.key==="Tab"){e.preventDefault();complete();}
 });
-// 기본은 영어: 한글 자판으로 쳐도 같은 자리의 영문자로 바꿈. "한/영" 버튼을 누르면 한글 그대로
-let hangul=false;
+// 영어 전용: 한글 자판으로 쳐도 같은 자리의 영문자로 바꿈
 const CHO="r R s e E f a q Q t T d w W c z x v g".split(" ");
 const JUNG="k o i O j p u P h hk ho hl y n nj np nl b m ml l".split(" ");
 const JONG=[""].concat("r R rt s sw sg e f fr fa fq ft fx fv fg a q qt t T d w c z x v g".split(" "));
 const JAMO="r R rt s sw sg e E f fr fa fq ft fx fv fg a q Q qt t T d w W c z x v g k o i O j p u P h hk ho hl y n nj np nl b m ml l".split(" ");
-const eng=s=>hangul?s:s.replace(/[\u3131-\u3163\uac00-\ud7a3]/g,c=>{
+const eng=s=>s.replace(/[\u3131-\u3163\uac00-\ud7a3]/g,c=>{
   const n=c.charCodeAt(0);if(n<0xac00)return JAMO[n-0x3131];
   const i=n-0xac00;return CHO[i/588|0]+JUNG[i%588/28|0]+JONG[i%28];});
 function fixLang(){const el=$("in"),v=el.value,out=eng(v);if(out===v)return;const at=eng(v.slice(0,el.selectionStart??v.length)).length;el.value=out;el.setSelectionRange(at,at);}
@@ -491,8 +540,10 @@ function fixLang(){const el=$("in"),v=el.value,out=eng(v);if(out===v)return;cons
 let shown="",still;
 function paint(){
   const el=$("in"),raw=el.value,pos=el.selectionStart??raw.length,v=eng(raw),at=eng(raw.slice(0,pos)).length,on=document.activeElement===el;
-  const state=at+"|"+on+"|"+v;if(state===shown)return;shown=state;
-  const ch=v.slice(at)?String.fromCodePoint(v.codePointAt(at)):"";
+  const end=eng(raw.slice(0,el.selectionEnd??pos)).length,sel=end>at;
+  const state=at+"|"+end+"|"+on+"|"+v;if(state===shown)return;shown=state;
+  const ch=sel?v.slice(at,end):v.slice(at)?String.fromCodePoint(v.codePointAt(at)):"";
+  $("cur").classList.toggle("sel",sel);
   $("typed").textContent=v.slice(0,at);$("cur").textContent=ch||" ";$("typed2").textContent=v.slice(at+ch.length);
   // 치는 동안에는 깜빡이지 않음
   $("line").classList.toggle("moved",on);clearTimeout(still);still=setTimeout(()=>$("line").classList.remove("moved"),500);
@@ -502,12 +553,14 @@ setInterval(paint,50);["input","keyup","focus","blur"].forEach(t=>$("in").addEve
   const b=btn(k,()=>{if(k==="Tab")complete();else if(k==="↑")move(-1);else if(k==="↓")move(1);else if(k==="Enter")enter();else insert(k);$("in").focus();});
   b.onpointerdown=e=>e.preventDefault();$("keys").appendChild(b);
 });
-const lang=btn("영문",()=>{fixLang();hangul=!hangul;lang.textContent=hangul?"한글":"영문";shown="";paint();$("in").focus();});
-lang.onpointerdown=e=>e.preventDefault();$("keys").prepend(lang);
 const showList=()=>{const l=$("list");l.textContent="";
   MISSIONS.forEach((m,i)=>l.appendChild(btn((save.done.includes(i)?"✔ ":"　")+(i+1)+". "+m.n,()=>{$("dList").close();load(i);})));
   $("dList").showModal();};
-$("bSet").onclick=()=>{delete $("bReset").dataset.sure;$("bReset").textContent="진행 기록 지우기";$("dSet").showModal();};
+$("bPractice").onclick=()=>{if(busy)return;load(MISSIONS[save.cur]?save.cur:0);$("in").focus();};
+$("bSet").onclick=()=>{delete $("bReset").dataset.sure;$("bReset").textContent="진행 기록 지우기";$("dSet").showModal();$("dSet").focus();};
+// 창 바깥 여백을 누르면 닫힘
+$("dSet").addEventListener("click",e=>{const d=e.currentTarget,r=d.getBoundingClientRect();
+  if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();});
 $("bCmd").onclick=()=>{$("dSet").close();$("dCmd").showModal();$("dCmd").scrollTop=0;};
 $("bReset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="한 번 더 누르면 지워져";return;}delete b.dataset.sure;b.textContent="진행 기록 지우기";save.done=[];hist.length=0;hi=0;$("dSet").close();save.cur=0;persist();if(cur!==SHELL)load(0);};
 $("term").addEventListener("click",()=>{if(!String(getSelection()))$("in").focus();});
@@ -515,7 +568,7 @@ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("di
 // 뷰어가 전달하는 키 (화면을 누르기 전에도 입력되게)
 addEventListener("message",async e=>{const m=e.data;if(e.source!==parent||!m||m.viewerShell!==1||m.op!=="key")return;
   const el=$("in");
-  if(!m.key){el.value=String(m.value);el.setSelectionRange(m.caret,m.caret);}
+  if(!m.key){el.value=String(m.value);el.setSelectionRange(m.caret,m.end??m.caret);}
   else if(m.key==="Enter")await enter();
   else{if(m.key==="Tab")complete();else move(m.key==="ArrowUp"?-1:1);parent.postMessage({viewerShell:1,op:"value",value:el.value},"*");}
   paint();$("term").scrollTop=$("term").scrollHeight;});

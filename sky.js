@@ -1,6 +1,6 @@
 'use strict';
 // ── 시간에 따라 움직이는 하늘 ──
-const PLACE = { lat: 37.57, lon: 126.98 }; // 서울
+const PLACE = { lat: 37.14, lon: 127.15 }; // 경기 남부
 
 // ── 천문 계산 (인터넷 없이 기기 시각만 사용) ──
 const RAD = Math.PI / 180, TILT = 23.4393 * RAD;

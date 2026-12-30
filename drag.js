@@ -56,7 +56,7 @@ function sortable(box, selector, opt) {
     forget(); over = hit;
     wait = setTimeout(() => { over = null; reorder(hit); }, 160); // 잠깐 머물러야 자리를 바꿈
   };
-  const place = () => { ghost.style.transform = `translate(${px - dx}px,${py - dy}px) scale(1.12)`; };
+  const place = () => { ghost.style.transform = `translate(${px - dx}px,${py - dy}px) scale(${moved ? 1.12 : .96})`; }; // 누르고만 있을 때는 커지지 않음
   const lift = () => {
     const r = item.getBoundingClientRect();
     dx = px - r.left; dy = py - r.top;

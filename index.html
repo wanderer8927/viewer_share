@@ -9,184 +9,39 @@
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>HTML 뷰어</title>
-<style>
-:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--fg:#111;--sub:#777;--line:#ddd}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f5f5f5;--sub:#999;--line:#333}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px -apple-system,sans-serif}
-button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#007aff;color:#fff}
-button.sub{background:transparent;color:#007aff;padding:10px}
-button.del{color:#ff3b30}
-#home{max-width:720px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 40px}
-header,.bar{display:flex;align-items:center;gap:8px}
-h1{flex:1;font-size:28px}
-header{flex-wrap:wrap}
-header h1{margin:0}
-.tools{display:flex;gap:8px;margin:14px 0}
-.tools input{flex:1;min-width:0}
-input,select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-ul{list-style:none;padding:0}
-.open{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;background:none;color:var(--fg);padding:18px 6px 12px}
-.name{width:100%;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ico{display:inline-flex;flex:none;align-items:center;justify-content:center;width:56px;height:56px;border-radius:13px;overflow:hidden;color:#fff;font-size:28px}
-.ico img{width:100%;height:100%;object-fit:contain}
-.tab .ico{width:16px;height:16px;border-radius:4px;font-size:11px;margin-right:6px;vertical-align:-3px}
-#list li,.tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#list img,.tab img{pointer-events:none}
-#empty,#status{color:var(--sub);font-size:14px;text-align:center}
-#panel{position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(360px,100%);display:flex;flex-direction:column;gap:8px;background:var(--bg);border-left:1px solid var(--line);box-shadow:-4px 0 20px #0003;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
-#panel[hidden]{display:none}
-.row{display:flex;gap:8px;align-items:center}
-.row select{flex:1;min-width:0}
-.row strong{flex:1}
-#noteText{height:150px;resize:none;flex:none;overflow-y:auto}
-#noteList{flex:1;overflow:auto;margin:0}
-#noteList li{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px}
-#noteList .body{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
-#noteList li.head{background:none;border:0;box-shadow:none;padding:4px 4px 0;margin-bottom:4px;font-weight:600}
-#noteText[hidden],#noteSave[hidden]{display:none}
-#syncBox input{display:block;width:100%;margin-bottom:8px}
-#syncState{margin:0 0 10px}
-#menuVer{margin:-4px 0 10px}
-#menuVer:empty{display:none}
-#noteList .done{text-decoration:line-through;color:var(--sub)}
-#noteList button{padding:2px 4px;font-size:14px}
-#view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--card);padding-top:env(safe-area-inset-top)}
-#view[hidden]{display:none}
-.bar{border-bottom:1px solid var(--line);padding:0 4px;gap:2px;height:40px;flex:none}
-.bar button.sub{padding:6px 10px}
-#note svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#tabs{position:relative;flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto}
-.tab{display:flex;flex:0 1 180px;min-width:96px;border-radius:8px;font-size:14px}
-.tab.on{background:var(--bg)}
-.tab button{background:none;color:var(--fg);padding:5px 8px}
-.tab button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tab button:last-child{color:var(--sub)}
-#body{flex:1;min-height:0;display:flex}
-#stage{flex:1;min-width:0;min-height:0;position:relative}
-#live{flex:1;min-width:0;min-height:0;overflow:auto;padding:0 12px 20px;background:var(--bg);border-left:1px solid var(--line)}
-#live[hidden]{display:none}
-@media(orientation:portrait){#body{flex-direction:column}#live{border-left:0;border-top:1px solid var(--line)}}
-.livehead{display:flex;align-items:center;gap:2px;position:sticky;top:0;background:var(--bg);padding:6px 0;font-size:14px}
-.livehead strong{flex:1}
-.livehead button{padding:6px 8px}
-#liveList ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 6px;margin:8px 0;padding:0}
-#liveList li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;border-radius:12px;padding:4px}
-#liveList .name{font-size:12px;text-align:center;text-shadow:none}
-.livedir{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;background:var(--card)}
-.changed{animation:changed 2.5s}
-@keyframes changed{0%,60%{box-shadow:0 0 0 3px #34c759;background:#34c75933}}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;visibility:hidden}
-iframe.on{visibility:visible}
-#home{position:fixed;inset:0;overflow:auto;max-width:none;color:#fff;background:linear-gradient(160deg,#202e78,#51309e 55%,#14121f);padding:calc(16px + env(safe-area-inset-top)) 16px calc(130px + env(safe-area-inset-bottom))}
-#home[hidden]{display:none}
-.tools{max-width:460px;margin:0 auto 26px}
-.tools input,.tools select{background:#ffffff24;color:#fff;border:0;border-radius:12px}
-.tools input,.tools select{height:40px;margin:0;padding:0 14px;line-height:normal;-webkit-appearance:none;appearance:none}
-.tools select{padding-right:34px;background:#ffffff24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 13px center}
-.tools input::placeholder{color:#ffffffb0}
-.tools option{color:#000}
-#list{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:22px 8px;max-width:760px;margin:0 auto}
-#list li,#folderList li{background:none;border-radius:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.open{padding:2px;gap:6px;color:#fff}
-.open .ico{width:72px;height:72px;border-radius:17px;font-size:34px;box-shadow:0 4px 12px #0005}
-.name{font-size:13px;text-shadow:0 1px 3px #0008}
-#empty,#status{color:#ffffffb0}
-:root{--tint:#2e2558;--icon-a:#a58bff;--icon-b:#6a48d8}
-.lifted{opacity:0}
-.ghost{position:fixed!important;left:0;top:0;z-index:50;margin:0;list-style:none;pointer-events:none;transform-origin:center;filter:drop-shadow(0 12px 16px #0007);color:#fff}
-.ghost.tab{background:var(--card);color:var(--fg)}
-.merge .ico{transform:scale(1.18);outline:6px solid #ffffff55}
-.open .ico{transition:transform .15s}
-:root{--folder:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'><defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23a9e2fb'/><stop offset='1' stop-color='%2362bdee'/></linearGradient></defs><path fill='%23459fd6' d='M3 15q0-6 6-6h17q3 0 5 2l3 3q2 2 5 2h24q6 0 6 6v30H3z'/><rect x='3' y='20' width='66' height='44' rx='6' fill='url(%23f)'/><path stroke='%23e3f6ff' stroke-width='1' d='M9 20.5h54'/></svg>")}
-.open .ico.folder{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:3px;padding:24px 8px 12px;background:var(--folder) center/100% 100% no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 4px 8px #0004)}
-.open .ico.folder .ico{width:100%;height:100%;border-radius:4px;font-size:9px;box-shadow:none;outline:0;transform:none}
-.fico{display:inline-block;width:22px;height:22px;margin-right:5px;vertical-align:-6px;background:var(--folder) center/contain no-repeat}
-#view{transform-origin:0 0;overflow:hidden}
-.sheet,#folderPanel{border:1px solid #ffffff2e;border-radius:28px;color:#fff;background:var(--tint);background:color-mix(in srgb,var(--tint) 86%,transparent);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);box-shadow:0 20px 60px #0008}
-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
-dialog[open]{display:flex;align-items:center;justify-content:center}
-.sheet{width:min(320px,90vw);max-height:85vh;overflow:auto;padding:14px;cursor:auto}
-#folder{cursor:pointer}
-#folderPanel{cursor:auto}
-dialog::backdrop{background:#0005}
-.sheet-head{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;margin-bottom:10px}
-.sheet-head button{padding:6px 0;background:none;color:#fff;text-align:left}
-.sheet-head button[hidden]{display:block;visibility:hidden}
-#menuTitle,.title{font-weight:600;text-align:center;overflow-wrap:anywhere}
-.title{margin:4px 0 12px}
-dialog .row-btn{display:flex;justify-content:space-between;width:100%;margin-top:8px;padding:13px 16px;border-radius:16px;background:#ffffff24;color:#fff;text-align:left}
-dialog .row-btn:active{background:#ffffff45}
-dialog .row-btn.del{color:#ff8a80}
-.chev{opacity:.7}
-#wallGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.swatch{height:64px;border-radius:18px;border:1px solid #ffffff40}
-.swatch.on{outline:3px solid #fff}
-#folder{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:#0005}
-#folder[hidden]{display:none}
-#folderPanel{width:min(440px,92vw);max-height:80vh;overflow:auto;padding:16px}
-#folderName{display:block;width:100%;border:0;background:none;color:#fff;text-align:center;font-size:20px;font-weight:600}
-#folderList{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 8px;margin:16px 0}
-.hint{margin:0;font-size:12px;opacity:.6;text-align:center}
-#toasts{position:fixed;z-index:6;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;width:max-content;max-width:92vw}
-.toast{display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:22px;background:#1c1c1ee8;color:#fff;font-size:15px}
-.toast.notice{justify-content:center;padding:10px 18px}
-.toast.fade{opacity:0;transition:opacity 1.4s ease}
-.toast button{padding:6px 14px;border-radius:14px;background:#ffffff30}
-#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#sky[hidden]{display:none}
-#home.live{text-shadow:0 1px 4px #0009}
-#proxy{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
-</style>
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true" hidden></canvas>
 <div id="clouds" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main id="home">
-  <div class="tools"><input id="search" type="search" placeholder="앱 검색" aria-label="앱 검색"><nav id="dock"><button id="more" aria-label="메뉴" aria-expanded="false"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></b></button><button id="add"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg></b>파일 열기</button><button id="homeNotes"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></b>노트</button><button id="wall"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5 3.5 3 3-2.5 4.5 4"/></svg></b>화면</button><button id="backup"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4M5 15v3.5h14V15"/></svg></b>백업</button></nav></div>
-  <input id="picker" type="file" accept=".html,.htm,text/html,image/*,.ico" multiple hidden>
+  <div class="tools"><input id="search" type="search" inputmode="email" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="앱 검색" aria-label="앱 검색"><nav id="dock"><button id="more" aria-label="메뉴" aria-expanded="false"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></b></button><button id="wall"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5 3.5 3 3-2.5 4.5 4"/></svg></b>화면</button><button id="backup"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4M5 15v3.5h14V15"/></svg></b>백업</button></nav></div>
   <ul id="list"></ul>
-  <p id="empty">검색창 옆 + 버튼에서 "파일 열기"를 눌러 .html 파일을 추가하세요.</p>
+  <p id="empty">앱을 받는 중입니다. 인터넷에 연결해 주세요.</p>
   <p id="status"></p>
 </main>
 <input id="proxy" aria-label="터미널 명령 입력" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go">
 <section id="view" hidden>
-  <div class="bar"><button class="sub" id="back" aria-label="목록">☰</button><div id="tabs"></div><button class="sub" id="split" hidden></button><button class="sub" id="note" aria-label="수정 노트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></button><button class="sub" id="reload" aria-label="새로고침">↻</button></div>
-  <div id="body"><div id="stage"></div>
-    <div id="live" hidden><div class="livehead"><strong id="livePath">내 뷰어</strong><button class="sub" id="liveTrash">휴지통</button></div><div id="liveList"></div></div>
+  <div class="bar"><button class="sub" id="back" aria-label="목록">☰</button><div id="tabs"></div><button class="sub" id="reload" aria-label="새로고침">↻</button></div>
+  <div id="body"><div id="stage">
+    </div>
   </div>
 </section>
-<aside id="panel" hidden>
-  <div class="row"><strong>수정 노트</strong><button class="sub" id="noteClose">닫기</button></div>
-  <div class="row"><select id="noteApp" aria-label="앱 선택"></select><button class="sub" id="noteOpen" hidden>앱 열기</button><button class="sub" id="noteAddApp">+ 항목</button><button class="sub del" id="noteDelApp">삭제</button></div>
-  <textarea id="noteText" placeholder="고칠 점을 적어 주세요"></textarea>
-  <button id="noteSave">저장</button>
-  <div class="row"><button class="sub" id="noteCopy">남은 항목 복사</button></div>
-  <div class="row"><button class="sub" id="noteSync">GitHub 연결</button></div>
-  <ul id="noteList"></ul>
-</aside>
 <div id="folder" hidden><div id="folderPanel"><input id="folderName" aria-label="폴더 이름"><ul id="folderList"></ul><button class="row-btn" id="folderNew">+ 새 폴더</button><button class="row-btn del" id="folderDelete" hidden>빈 폴더 삭제</button><p class="hint">창 밖으로 끌어 놓으면 폴더에서 빠집니다.</p></div></div>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="menu"><div class="sheet" tabindex="-1" autofocus><div id="menuApp"></div><div class="sheet-head"><button id="menuBack">‹ 뒤로</button><div id="menuTitle"></div></div><p class="hint" id="menuVer"></p><div id="menuItems"></div></div></dialog>
 <dialog id="backupBox"><div class="sheet" tabindex="-1" autofocus><div class="title">백업</div>
-  <button class="row-btn" id="export">백업 파일 저장</button><button class="row-btn" id="import">백업 불러오기</button><p class="hint" id="viewerVer">v1.16</p></div></dialog>
+  <button class="row-btn" id="export">백업 파일 저장</button><button class="row-btn" id="import">백업 불러오기</button><p class="hint" id="viewerVer">v3.02</p></div></dialog>
+<dialog id="infoBox"><div class="sheet" tabindex="-1" autofocus><div class="title">정보</div><div id="infoList"></div></div></dialog>
 <dialog id="wallBox"><div class="sheet" tabindex="-1" autofocus><div id="wallTabs" class="seg" role="tablist" aria-label="화면 설정"><button role="tab" data-pane="wallPane">배경</button><button role="tab" data-pane="themeRow">테마</button></div><div id="wallPane"><div id="wallGrid"></div><button class="row-btn" id="wallAuto">시간에 따라 바뀌기</button><button class="row-btn" id="wallPhoto">사진에서 고르기</button></div><div id="themeRow" class="seg" role="group" aria-label="테마" hidden><button data-theme="light">라이트</button><button data-theme="dark">다크</button></div></div></dialog>
 <dialog id="ask"><form class="sheet" tabindex="-1" autofocus method="dialog"><p id="askText"></p><input id="askInput" autocomplete="off" aria-label="입력"><div id="askBtns"><button type="button" class="no" id="askNo">취소</button><button id="askYes" value="ok">확인</button></div></form></dialog>
-<dialog id="syncBox"><div class="sheet" tabindex="-1" autofocus><div class="title">GitHub로 노트 올리기</div>
-  <input id="syncOwner" placeholder="GitHub 사용자 이름" aria-label="GitHub 사용자 이름" autocapitalize="off" autocorrect="off" spellcheck="false">
-  <input id="syncRepo" placeholder="비공개 저장소 이름" aria-label="비공개 저장소 이름" autocapitalize="off" autocorrect="off" spellcheck="false">
-  <input id="syncToken" type="password" aria-label="접근 키" autocomplete="off">
-  <p class="hint" id="syncState"></p>
-  <button class="row-btn" id="syncSave">저장하고 연결</button><button class="row-btn" id="syncClose">닫기</button><button class="row-btn del" id="syncOff">연결 끊기</button></div></dialog>
 <input id="iconPicker" type="file" accept="image/*" hidden>
-<input id="replacePicker" type="file" accept=".html,.htm,text/html" hidden>
 <input id="wallPicker" type="file" accept="image/*" hidden>
 <input id="importPicker" type="file" accept=".json,application/json" hidden>
 <script src="drag.js"></script>
 <script src="app.js"></script>
 <script src="sky.js"></script>
-<script src="notes.js"></script>
+<script src="backup.js"></script>
 <script src="shell.js"></script>
 <script src="update.js"></script>
 <script src="home.js"></script>

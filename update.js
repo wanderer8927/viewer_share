@@ -13,6 +13,8 @@ const same = (a, b) => a.replace(/^\uFEFF|\r/g, '') === b.replace(/^\uFEFF|\r/g,
 const pad = v => v && v.replace(/\.(\d)(?!\d)/, '.0$1');
 // 앱 버전: 잠깐 썼던 v6.00 같은 표기는 v6과 같은 버전으로 본다
 const bare = v => v && v.replace(/\.00$/, '');
+// 앱 번호를 1.00부터 다시 매김(2026-12-30). 그 전에 저장된 앱은 번호가 낮아져도 한 번 새로 받음
+const NUMBERING = 3;
 const older = (next, now) => next && now && next.localeCompare(now, 'en', { numeric: true }) < 0;
 
 let updating = null, checkedAt = 0;
@@ -37,8 +39,10 @@ async function checkApps() {
       (r.fileName === app.file || r.name === app.file || (app.title && titleOf(r.html) === app.title)))));
     for (const rec of linked) {
       const was = bare(appVersion(rec.html)), now = bare(appVersion(app.html));
-      const change = !same(rec.html, app.html) && !older(now, was);
-      if (!change && rec.source === app.file) continue;
+      const renumbered = rec.numbering !== NUMBERING;
+      const change = !same(rec.html, app.html) && (renumbered || !older(now, was));
+      if (!change && rec.source === app.file && !renumbered) continue;
+      rec.numbering = NUMBERING;
       rec.source = app.file;
       if (change) {
         rec.html = app.html;
@@ -50,7 +54,7 @@ async function checkApps() {
     if (app.add && !added.includes(app.file)) {
       if (!linked.length && !all.some(r => r.source === app.file)) {
         const name = unique(app.title || app.file, all);
-        const rec = { name, fileName: app.file, source: app.file, html: app.html, icon: app.icon, store: {} };
+        const rec = { name, fileName: app.file, source: app.file, numbering: NUMBERING, html: app.html, icon: app.icon, store: {} };
         await save(rec);
         all.push(rec);
         news.push(`${name} 추가`);
