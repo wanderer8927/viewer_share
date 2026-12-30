@@ -259,8 +259,9 @@ function build(rec, nonce) {
   const script = `<script>(${shim})(${json(rec.store)},${json(nonce)});(${guardDoubleTap})()<\/script>`;
   const doctype = rec.html.match(/^\s*(<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i);
   const at = doctype ? doctype[0].length : 0;
-  // 앱 화면에서도 두 번 눌러 확대되지 않게. 앱이 정한 touch-action 이 있으면 그쪽이 우선
-  const style = '<style>:where(html,body,body *){touch-action:manipulation}</style>';
+  // 앱 화면에서도 두 번 눌러 확대되지 않고 버튼 글자가 선택되지 않게. 앱이 정한 값이 있으면 그쪽이 우선
+  const style = '<style>:where(html,body,body *){touch-action:manipulation}' +
+    ':where(button,summary,label,[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>';
   return rec.html.slice(0, at) + script + style + rec.html.slice(at);
 }
 
