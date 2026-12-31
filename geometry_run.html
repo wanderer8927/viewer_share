@@ -71,7 +71,7 @@ button.main{background:linear-gradient(120deg,#8b7bff,#e884c8);box-shadow:0 0 18
 
 <script>
 /*CORE-START*/
-const VERSION='v1.18';
+const VERSION='v1.19';
 const T=45, GROUND=450, DT=1/240, PW=T*0.8;
 const ORB_R=T*0.55;   // 구슬 고리의 크기이자 누를 수 있는 범위
 const GRACE=0.6;      // 비행을 막 시작했을 때는 바닥에 닿아도 죽지 않는 시간
@@ -326,23 +326,29 @@ function audio(){
   if(ac.state!=='running')ac.resume().catch(()=>{});
   return ac;
 }
+// 음악에 쓴 소리 노드는 끝나거나 음악을 멈출 때 모두 끊음 (죽을 때마다 쌓이지 않게)
+function track(out,src,...nodes){
+  if(!out.srcs)return;
+  out.srcs.add(src);
+  src.onended=()=>{out.srcs.delete(src);src.disconnect();nodes.forEach(n=>n.disconnect());};
+}
 function tone(f,t,dur,type,vol,out,slide){
   const o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);
   if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.02);
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.02);track(out,o,g);
 }
 function pad(f,t,dur,out){
   const o=ac.createOscillator(),g=ac.createGain();
   o.type='triangle';o.frequency.value=f;o.detune.value=(Math.random()-.5)*10;
   g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(0.07,t+dur*0.35);g.gain.linearRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.05);
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.05);track(out,o,g);
 }
 const hz=(root,semi)=>root*Math.pow(2,semi/12);
 function hiss(t,dur,vol,freq,out){
   const s=ac.createBufferSource(),g=ac.createGain(),h=ac.createBiquadFilter();s.buffer=noise;h.type='highpass';h.frequency.value=freq;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(h);h.connect(g);g.connect(out);s.start(t);s.stop(t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(h);h.connect(g);g.connect(out);s.start(t);s.stop(t+dur);track(out,s,h,g);
 }
 // 몽환적인 배경음: 뚜렷한 선율 없이 긴 화음, 드문 종소리, 아주 옅은 박. 매번 조금씩 다르게 흐름
 // root 으뜸음, chords 화음들, wave 화음 음색, cut 밝기, bell 종소리 빈도, beat 박이 놓이는 칸
@@ -367,7 +373,7 @@ function voice(f,t,dur,wave,vol,cut,detune,out){   // 천천히 떠올랐다 사
   o.type=wave;o.frequency.value=f;o.detune.value=detune;l.type='lowpass';
   l.frequency.setValueAtTime(cut*0.6,t);l.frequency.linearRampToValueAtTime(cut,t+dur*0.5);l.frequency.linearRampToValueAtTime(cut*0.5,t+dur);
   g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(vol,t+dur*0.4);g.gain.linearRampToValueAtTime(0.001,t+dur);
-  o.connect(l);l.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.05);
+  o.connect(l);l.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.05);track(out,o,l,g);
 }
 function playAmbient(song,n,t,d,seed,out,wet,first){
   const rnd2=k=>{const v=Math.sin(k*91.7+seed)*43758.5453;return v-Math.floor(v);};
@@ -390,15 +396,16 @@ let endBus=null;
 function endChime(){
   if(!save.sfx||!audio())return;
   const song=SONGS[cur], minor=song.chords[0].includes(3), t=ac.currentTime+0.05;
-  endBus=ac.createGain();endBus.gain.value=0.7;endBus.connect(ac.destination);
+  endBus=ac.createGain();endBus.srcs=new Set();endBus.gain.value=0.7;endBus.connect(ac.destination);
   const echo=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();
   echo.delayTime.value=0.33;fb.gain.value=0.48;wet.gain.value=0.7;
   echo.connect(fb);fb.connect(echo);echo.connect(wet);wet.connect(endBus);
+  endBus.nodes=[echo,fb,wet];
   const bell=(f,at,dur,vol)=>{   // 살짝 어긋난 두 음이 천천히 떠올랐다 사라짐
     for(const d of [-6,6]){
       const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;o.detune.value=d;
       g.gain.setValueAtTime(0.001,at);g.gain.linearRampToValueAtTime(vol,at+0.09);g.gain.exponentialRampToValueAtTime(0.001,at+dur);
-      o.connect(g);g.connect(endBus);g.connect(echo);o.start(at);o.stop(at+dur+0.05);
+      o.connect(g);g.connect(endBus);g.connect(echo);o.start(at);o.stop(at+dur+0.05);track(endBus,o,g);
     }
   };
   [0,7,12,minor?15:16,19,23,26,31].forEach((k,i)=>bell(hz(song.root,k+12),t+i*0.19,2.6,0.055));
@@ -411,6 +418,7 @@ function startMusic(at){
   bus=ac.createGain();bus.gain.value=0.75;bus.connect(ac.destination);
   const wet=ac.createGain(),conv=ac.createConvolver(),level=ac.createGain();
   conv.buffer=room();level.gain.value=0.55;wet.connect(conv);conv.connect(level);level.connect(bus);wet.connect(bus);
+  bus.srcs=new Set();wet.srcs=bus.srcs;bus.nodes=[wet,conv,level];
   const song=SONGS[cur], d=15/sim.L.bpm, t0=ac.currentTime+0.04-at, out=bus, seed=Math.random()*1000;
   let n=Math.ceil(at/d), first=true;
   const tick=()=>{
@@ -424,13 +432,17 @@ function startMusic(at){
 }
 function stopMusic(fade){
   clearInterval(timer);timer=null;
-  if(endBus){try{endBus.disconnect();}catch(e){}endBus=null;}
+  if(endBus){release(endBus);endBus=null;}
   if(!bus)return;
   const old=bus;bus=null;
-  const off=()=>{try{old.disconnect();}catch(e){}};
-  if(!fade){off();return;}
-  old.gain.setValueAtTime(old.gain.value,ac.currentTime);old.gain.linearRampToValueAtTime(0.001,ac.currentTime+fade);
-  setTimeout(off,fade*1000+100);
+  release(old,fade);
+}
+// 소리를 줄인 뒤 예약해 둔 소리를 멈추고 노드를 끊음. 끊기 전에 멈춰야 iPad Safari 에도 남지 않음
+function release(out,fade){
+  const sec=fade||0.03, t=ac.currentTime;
+  out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0.001,t+sec);
+  out.srcs.forEach(n=>{try{n.stop(t+sec);}catch(e){}});
+  setTimeout(()=>{out.disconnect();(out.nodes||[]).forEach(n=>n.disconnect());out.srcs.clear();},sec*1000+200);
 }
 function fx(f,slide,dur){
   if(!save.sfx||!audio())return;

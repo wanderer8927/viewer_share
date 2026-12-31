@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>starlight dash</title>
+<title>starlight beat</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22gA%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%2317225e%22/%3E%3Cstop offset=%22.52%22 stop-color=%22%234a2fa8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c04fd0%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22hA%22%3E%3Cstop stop-color=%22%23fff%22 stop-opacity=%22.9%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 fill=%22url(%23gA)%22/%3E%3Cpolygon points=%22237.6,0.0 274.4,0.0 509.9,512.0 2.1,512.0%22 fill=%22%23130f4a%22 opacity=%220.55%22/%3E%3Cpath d=%22M238 0L2 512%22 stroke=%22%23fff%22 stroke-width=%225%22 opacity=%22.4%22/%3E%3Cpath d=%22M247 0L129 512%22 stroke=%22%23fff%22 stroke-width=%225%22 opacity=%22.4%22/%3E%3Cpath d=%22M256 0L256 512%22 stroke=%22%23fff%22 stroke-width=%225%22 opacity=%22.4%22/%3E%3Cpath d=%22M265 0L383 512%22 stroke=%22%23fff%22 stroke-width=%225%22 opacity=%22.4%22/%3E%3Cpath d=%22M274 0L510 512%22 stroke=%22%23fff%22 stroke-width=%225%22 opacity=%22.4%22/%3E%3Cpolygon points=%22280.8,58.0 298.8,58.0 308.4,80.0 286.4,80.0%22 fill=%22%23ffd84d%22 stroke=%22%23ffd84d%22 stroke-width=%2212.100000000000001%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M289 66H291%22 stroke=%22%23fff%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Cpolygon points=%22173.0,150.0 207.9,150.0 199.3,184.0 158.1,184.0%22 fill=%22%2338e1ff%22 stroke=%22%2338e1ff%22 stroke-width=%2218.700000000000003%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M181 162H200%22 stroke=%22%23fff%22 stroke-width=%2210%22 stroke-linecap=%22round%22/%3E%3Cpolygon points=%22262.3,232.0 312.3,232.0 321.8,278.0 263.3,278.0%22 fill=%22%23ff6fae%22 stroke=%22%23ff6fae%22 stroke-width=%2225.3%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M270 248H304%22 stroke=%22%23fff%22 stroke-width=%2213%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 400H512%22 stroke=%22%237df9ff%22 stroke-width=%2230%22 opacity=%22.35%22/%3E%3Cpath d=%22M0 400H512%22 stroke=%22%23fff%22 stroke-width=%2211%22/%3E%3Cellipse cx=%22205%22 cy=%22400%22 rx=%22120%22 ry=%2266%22 fill=%22url(%23hA)%22/%3E%3Cpolygon points=%22171.5,368.0 246.6,368.0 245.2,430.0 158.7,430.0%22 fill=%22%2338e1ff%22 stroke=%22%2338e1ff%22 stroke-width=%2234.1%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M180 390H239%22 stroke=%22%23fff%22 stroke-width=%2217%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -49,7 +49,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px 10px;borde
 <button id="pauseBtn" hidden aria-label="일시정지">❚❚</button>
 
 <div id="menu" class="screen"><div class="wrap">
-  <h1>★ starlight dash</h1>
+  <h1>★ starlight beat</h1>
   <div class="sub">선에 노트가 닿는 순간 터치하세요. 여러 손가락을 쓸 수 있어요.</div>
   <div class="cols">
     <section>
@@ -74,7 +74,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px 10px;borde
         <div class="opt"><label for="se">효과음 크기</label><input id="se" type="range" min="0" max="100" step="5"><output></output></div>
         <div class="opt"><label for="auto">자동 연주</label><input id="auto" type="checkbox" style="width:22px;height:22px"><span class="sub">구경용, 기록 안 됨</span></div>
         <div class="sub">전체 싱크는 모든 곡에, 곡별 싱크는 그 곡에만 더해져요. 결과에 "느림"이 많으면 값을 올리고, "빠름"이 많으면 내리세요.</div>
-        <div class="sub" style="text-align:right;font-size:12px;margin-top:6px">v1.11</div>
+        <div class="sub" style="text-align:right;font-size:12px;margin-top:6px">v1.13</div>
       </div>
       <button class="go" id="start">플레이</button>
     </section>
@@ -131,7 +131,7 @@ function ask(op,name,value,ms=60000){return new Promise((res,rej)=>{const req=++
 async function openStore(){
   if(parent!==window){try{await ask('ping',undefined,undefined,1500);
     return {put:(n,v)=>ask('put',n,v),del:n=>ask('delete',n),all:()=>ask('all')}}catch{}}
-  const db=await new Promise((res,rej)=>{const r=indexedDB.open('starlight_dash',1);
+  const db=await new Promise((res,rej)=>{const r=indexedDB.open('starlight_dash',1) /* 예전 이름 그대로: 저장한 곡을 잃지 않게 */;
     r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   const run=(mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q);t.onerror=t.onabort=()=>rej(t.error)});
   return {put:(n,v)=>run('readwrite',s=>s.put(v,n)),del:n=>run('readwrite',s=>s.delete(n)),
@@ -220,17 +220,17 @@ function makeChart(events,diff,seed){
     if(e.t-last<minGap-.005)continue;
     const holding=e.t<busyUntil+.12;
     if(holding&&(diff<2||e.t>busyUntil-.05||e.t-last<.2))continue;
-    let x=clamp(e.pitch*(LANES-width)+(r()-.5)*2,0,LANES-width);
+    let x=clamp(e.pitch*(LANES-width)+(e.mel?0:(r()-.5)*2),0,LANES-width);
     if(e.t-last<.25)x=clamp(x,prevX-3.5,prevX+3.5);
     x=Math.round(x*2)/2;
-    const long=!holding&&e.len>=[.5,.5,.42,.4][diff]&&r()<.75;
+    const long=!holding&&e.len>=[.5,.5,.42,.4][diff]&&(e.mel||r()<.75);
     if(holding){ // 홀드 중에는 반대쪽에만
       x=holdX<LANES/2?LANES-width-Math.round(r()*2):Math.round(r()*2);
       notes.push({type:'tap',t:e.t,x,w:width});last=e.t;prevX=x;continue;
     }
     if(long){
       const end=e.t+Math.min(e.len,2.4),path=[{t:e.t,x}];
-      if(diff>0&&e.len>.55){side=r()<.5?-1:1;const x2=clamp(x+side*(1.5+diff*.7),0,LANES-width);path.push({t:(e.t+end)/2,x:x2});path.push({t:end,x:diff>1?x:x2})}
+      if(diff>0&&e.len>.55&&!e.mel){side=r()<.5?-1:1;const x2=clamp(x+side*(1.5+diff*.7),0,LANES-width);path.push({t:(e.t+end)/2,x:x2});path.push({t:end,x:diff>1?x:x2})}
       else path.push({t:end,x});
       notes.push({type:'hold',t:e.t,end,path,w:width,flick:diff>0&&r()<.3});
       busyUntil=end;holdX=x;
@@ -274,7 +274,7 @@ function fft(re,im){
       re[q]=re[p]-xr;im[q]=im[p]-xi;re[p]+=xr;im[p]+=xi;const c=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=c}}}
 }
 /* ---------- 내 음악 분석: 빠르기와 박 위치를 찾고, 박자 칸에 맞춰 소리의 시작점을 고름 ---------- */
-const LAG=.006,AV=3; // AV: 분석 방식 번호(바뀌면 저장된 곡을 다시 분석) // 분석 창 때문에 생기는 시간 치우침 보정(초)
+const LAG=.006,AV=5; // AV: 분석 방식 번호(바뀌면 저장된 곡을 다시 분석) // 분석 창 때문에 생기는 시간 치우침 보정(초)
 async function analyze(buf,progress){
   const ch=buf.numberOfChannels,d0=buf.getChannelData(0),d1=buf.getChannelData(ch>1?1:0);
   const dec=Math.max(1,Math.round(buf.sampleRate/22050)),sr=buf.sampleRate/dec,N=1024,H=256,len=Math.floor(d0.length/dec);
@@ -283,7 +283,7 @@ async function analyze(buf,progress){
   // 저음(킥·베이스), 중음(목소리·멜로디·스네어), 고음(심벌)을 따로 봄
   const lo=new Float32Array(frames),mid=new Float32Array(frames),hi=new Float32Array(frames),rms=new Float32Array(frames),
     mel=new Float32Array(frames),mp=new Float32Array(frames),kick=new Float32Array(frames);
-  const pm=new Float32Array(16),kK=Math.min(15,Math.floor(150*N/sr)); // 150Hz 아래: 킥
+  const amp=new Float32Array(frames),pa=new Float32Array(N/2),pm=new Float32Array(16),kK=Math.min(15,Math.floor(150*N/sr)); // 150Hz 아래: 킥
   const win=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
   let prev=new Float32Array(N/2),cur=new Float32Array(N/2);const re=new Float32Array(N),im=new Float32Array(N);
   const bin=hz=>Math.round(hz*N/sr),kLo=bin(200),kHi=bin(3000),mA=bin(180),mB=bin(1800);
@@ -292,7 +292,8 @@ async function analyze(buf,progress){
     fft(re,im);let a=0,b=0,c=0,top=0,at=0,all=0;
     for(let k=1;k<N/2;k++){
       const m=Math.hypot(re[k],im[k]),v=Math.log1p(10*m);cur[k]=v;const d=v-prev[k];
-      if(k<=kK){if(m>pm[k])kick[f]+=m-pm[k];pm[k]=m} // 커진 만큼을 크기 그대로 더함(큰 타격일수록 큼)
+      if(k<=kK){if(m>pm[k])kick[f]+=m-pm[k];pm[k]=m}
+      if(m>pa[k])amp[f]+=m-pa[k];pa[k]=m; // 커진 크기 그대로: 북·박수처럼 센 타격이 크게 남음 // 커진 만큼을 크기 그대로 더함(큰 타격일수록 큼)
       if(d>0){if(k<=kLo)a+=d;else if(k<=kHi)b+=d;else c+=d}
       if(k>=mA&&k<=mB){all+=m;if(m>top){top=m;at=k}}
     }
@@ -334,7 +335,25 @@ async function analyze(buf,progress){
   // 빠르기가 일정한 곡은 곡 전체를 한 간격으로 맞춤(박마다 따로 잡으면 뒤로 갈수록 밀리거나 엇박이 됨)
   const fit=steadyGrid(env,period,frames),hitAt=list=>{let v=0;for(const t of list){const c=Math.round(((t-LAG)*sr-N/2)/H);let m=0;for(let j=Math.max(0,c-3);j<=Math.min(frames-1,c+3);j++)m=Math.max(m,env[j]);v+=m}return v/list.length};
   const even=[];for(let x=fit.phase;x<frames;x+=fit.period)even.push(at(x));
-  if(hitAt(even)>=hitAt(beats)*.9){beats=even;period=fit.period} // 빠르기가 변하는 곡은 박마다 잡은 값을 그대로 씀
+  // 곡의 어느 구간에서도 고른 간격이 잘 맞아야 함(중간에 빠르기가 조금 바뀌면 뒤로 갈수록 밀림)
+  const fits=(list,dp)=>{for(let k=0;k<8;k++){const lo=at(frames*k/8),hi=at(frames*(k+1)/8),part=l=>l.filter(t=>t>=lo&&t<hi);
+    const a=part(list),b=part(dp);if(b.length>=4&&hitAt(a)<hitAt(b)*.85)return false}return true};
+  const steady=hitAt(even)>=hitAt(beats)*.9&&fits(even,beats);
+  if(steady){beats=even;period=fit.period}
+  let switched=false; // 빠르기를 다시 잡아 고른 격자로 바꿨는지
+  // 타격 크기의 가운데값
+  const near=(x,t)=>{const c=Math.round(((t-LAG)*sr-N/2)/H);let v=0;for(let j=Math.max(0,c-3);j<=Math.min(frames-1,c+3);j++)v=Math.max(v,x[j]);return v};
+  const median=l=>l.length?l.slice().sort((a,b)=>a-b)[l.length>>1]:0,power=list=>median(list.map(t=>near(amp,t)));
+  // 1.5박을 한 박으로 잘못 잡은 경우: 1.5배 빠른 격자에도 타격이 충분히 실리면 그쪽이 진짜 박
+  if(60*fps/period*1.5<=210){const f=steadyGrid(env,period*2/3,frames),list=[];for(let x=f.phase;x<frames;x+=f.period)list.push(at(x));
+    if(power(list)>power(beats)*.6&&hitAt(list)>=hitAt(beats)*.9){beats=list;period=f.period;switched=true}}
+  // 두 배로 잘못 잡은 경우: 빠른 곡으로 나왔는데 한 칸 걸러 타격이 훨씬 약하면 센 쪽만 남김
+  if(60*fps/period>=145){const two=[0,1].map(p=>beats.filter((t,i)=>i%2===p)),w=two.map(power);
+    if(Math.min(...w)<Math.max(...w)*.55){beats=two[w[1]>w[0]?1:0];period*=2}}
+  if(!steady&&!switched)beats=beats.map((t,i)=>{ // 빠르기가 변하는 곡: 앞뒤 8박에 직선을 맞춰, 박마다의 들쭉날쭉함을 없앰
+    const a=Math.max(0,Math.min(i-8,beats.length-17)),z=Math.min(beats.length-1,a+16),mi=(a+z)/2;let y=0,xy=0,xx=0;
+    for(let j=a;j<=z;j++)y+=beats[j];y/=z-a+1;for(let j=a;j<=z;j++){xy+=(j-mi)*(beats[j]-y);xx+=(j-mi)**2}
+    return y+(xx?xy/xx:0)*(i-mi)});
   // 엇박 바로잡기: 심벌·박수가 튀는 곡은 박이 반 박 밀려 잡힐 수 있어, 킥이 더 센 쪽을 정박으로 고름
   const punch=t=>{const c=Math.round(((t-LAG)*sr-N/2)/H);let v=0;for(let j=Math.max(0,c-3);j<=Math.min(frames-1,c+3);j++)v=Math.max(v,kick[j]);return v};
   let on=0,off=0;for(let i=0;i<beats.length-1;i++){on+=punch(beats[i]);off+=punch((beats[i]+beats[i+1])/2)}
@@ -365,12 +384,109 @@ async function analyze(buf,progress){
     const x=e.low?(Math.floor(e.pos/4)%2?.78:.22):clamp((ps[k]-pl)/((ph-pl)||1),0,1);
     return {t:e.t,pos:e.pos,pitch:x,len:gap>.45?Math.min(gap-.1,sus):sus>=.45&&!e.low?Math.min(sus,gap):Math.min(gap,.3),strong:e.v>=strongAt,soft:e.v<midAt};
   });
-  // 마디의 첫 박: 4박 중 저음이 가장 센 위치
-  const sum=[0,0,0,0];for(let b=0;b<beats.length;b++){const c=Math.round(((beats[b]-LAG)*sr-N/2)/H);if(c>1&&c<frames-2)sum[b%4]+=Math.max(L[c-1],L[c],L[c+1])}
-  const bar=sum.indexOf(Math.max(...sum));
+  // 마디의 첫 박: 화음이 바뀌는 자리를 가장 중요하게 보고, 저음이 센 정도를 함께 봄
+  const bar=downbeat(mono,sr,beats,beats.map(t=>near(L,t)));
   for(const e of events)e.acc=e.strong&&vs.length&&found[events.indexOf(e)].v>=accAt;
+  // 노트는 멜로디를 따라감. 멜로디가 쉬는 곳(전주·간주의 타악기)만 위에서 고른 타격으로 채움
+  const tune=await melody(mono,sr,beats,bar,p=>progress(.9+p*.1));
+  const covered=t=>tune.some(e=>t>e.t-step*.9&&t<e.t+Math.max(e.len,.2)+step*.9);
+  const fill=events.filter(e=>e.pos%2===0&&!covered(e.t)).map(e=>({...e,acc:false}));
+  const all=[...tune,...fill].sort((a,b)=>a.t-b.t);
   progress(1);
-  return {events,beats,bpm:Math.round(600/step)/10,bar,av:AV};
+  return {events:all,beats,bpm:Math.round(600/step)/10,bar,av:AV};
+}
+
+/* ---------- 멜로디: 시간마다 가장 두드러진 음높이를 따라가고, 음이 바뀌거나 다시 울리는 곳을 노트로 ---------- */
+async function melody(mono,sr,beats,bar,progress){
+  const N=4096,H=512,fps=sr/H,frames=Math.max(0,Math.floor((mono.length-N)/H)),LO=55,HI=86,P=HI-LO+1; // G3~D6
+  const re=new Float32Array(N),im=new Float32Array(N),win=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
+  const top=Math.min(N/2-2,Math.ceil(5000*N/sr)),spec=[];
+  for(let f=0;f<frames;f++){
+    for(let i=0;i<N;i++){re[i]=mono[f*H+i]*win[i];im[i]=0}
+    fft(re,im);const m=new Float32Array(top+2);for(let k=1;k<top+2;k++)m[k]=Math.hypot(re[k],im[k]);spec.push(m);
+    if(f%600===0){progress(f/frames*.8);await new Promise(r=>setTimeout(r))}
+  }
+  // 북·박수처럼 순간적인 소리는 앞뒤 시간의 가운데값을 써서 지움
+  const sal=[],tmp=new Float32Array(9),clean=new Float32Array(top+2);
+  for(let f=0;f<frames;f++){
+    for(let k=1;k<top+2;k++){for(let j=0;j<9;j++)tmp[j]=spec[Math.max(0,Math.min(frames-1,f+j-4))][k];tmp.sort();clean[k]=Math.min(spec[f][k],tmp[4]*1.5)}
+    const v=new Float32Array(P);
+    for(let n=0;n<P;n++){
+      const f0=440*2**((LO+n-69)/12);
+      const at=hz=>{const x=hz*N/sr,k=x|0;return k<top?clean[k]*(1-x+k)+clean[k+1]*(x-k):0};
+      let sum=0;for(let h=1;h<=5;h++)sum+=at(f0*h)*.75**(h-1);
+      // 한 옥타브 아래 음을 잘못 고르지 않게, 그 음만의 기본음이 있어야 함
+      v[n]=sum*Math.min(1,at(f0)/(.25*at(f0*2)+1e-9))*(1+n/P*.5); // 멜로디는 보통 반주보다 위에 있음
+    }
+    sal.push(v);
+    if(f%600===0){progress(.8+f/frames*.2);await new Promise(r=>setTimeout(r))}
+  }
+  if(!frames)return [];
+  // 음높이가 이유 없이 튀지 않는 길을 고름(동적 계획법)
+  const peak=sal.map(v=>Math.max(...v)),ref=peak.slice().sort((a,b)=>a-b)[Math.floor(frames*.9)]||1;
+  const back=[];let score=new Float64Array(P);
+  for(let f=0;f<frames;f++){
+    const next=new Float64Array(P),b=new Int16Array(P),norm=Math.max(peak[f],ref*.25)||1;
+    let gm=0;for(let j=1;j<P;j++)if(score[j]>score[gm])gm=j;
+    for(let n=0;n<P;n++){
+      let best=score[gm]-.9,from=gm;
+      for(let j=Math.max(0,n-4);j<=Math.min(P-1,n+4);j++){const v=score[j]-Math.abs(j-n)*.12;if(v>best){best=v;from=j}}
+      next[n]=best+sal[f][n]/norm;b[n]=from;
+    }
+    score=next;back.push(b);
+  }
+  const path=new Int16Array(frames);let n=0;for(let j=1;j<P;j++)if(score[j]>score[n])n=j;
+  for(let f=frames-1;f>=0;f--){path[f]=n;n=back[f][n]}
+  const power=Array.from(path,(n,f)=>sal[f][n]),level=power.slice().sort((a,b)=>a-b)[Math.floor(frames*.75)]||0;
+  // 박을 4칸으로 나눈 칸마다: 새 음(음높이 바뀜·다시 셈)이 시작하면 노트
+  const slots=[];for(let b=0;b<beats.length-1;b++)for(let k=0;k<4;k++)slots.push({t:beats[b]+(beats[b+1]-beats[b])*k/4,pos:b*4+k});
+  const frameAt=t=>Math.max(0,Math.min(frames-1,Math.round(((t)*sr-N/2)/H)));
+  const info=slots.map((s,i)=>{
+    const end=slots[i+1]?slots[i+1].t:s.t+.1,a=frameAt(s.t+(end-s.t)*.3),z=Math.max(a,frameAt(end+(end-s.t)*.1));
+    const hist=new Map();let pw=0;for(let f=a;f<=z;f++){hist.set(path[f],(hist.get(path[f])||0)+power[f]);pw+=power[f]}
+    let m=path[a],w=-1;for(const [k,v] of hist)if(v>w){w=v;m=k}
+    // 다시 울림: 그 음의 세기가 칸 앞보다 확 커짐
+    const before=sal[frameAt(s.t-.04)][m],after=Math.max(sal[frameAt(s.t+.05)][m],sal[frameAt(s.t+.09)][m]);
+    return {m,pw:pw/(z-a+1),hit:after>before*1.35+level*.1};
+  });
+  const notes=[];let cur=null;
+  for(let i=0;i<slots.length;i++){
+    const x=info[i],on=x.pw>level*.4;
+    if(!on){cur=null;continue}
+    if(cur&&x.m===cur.m&&!x.hit){cur.end=slots[i+1]?slots[i+1].t:slots[i].t+.2;continue}
+    if(slots[i].t<1.2){continue}
+    cur={t:slots[i].t,pos:slots[i].pos,m:x.m,pw:x.pw,hit:x.hit,end:slots[i+1]?slots[i+1].t:slots[i].t+.2};notes.push(cur);
+  }
+  const q=(l,p)=>l.length?l.slice().sort((a,b)=>a-b)[Math.min(l.length-1,Math.floor(l.length*p))]:0;
+  const strong=q(notes.map(e=>e.pw),.65),weak=q(notes.map(e=>e.pw),.25);
+  return notes.map((e,i)=>{
+    // 좌우 위치: 앞뒤 8음 안에서의 높낮이(높은 음일수록 오른쪽)
+    const near=notes.slice(Math.max(0,i-8),i+9).map(v=>v.m),lo=Math.min(...near),hi=Math.max(...near);
+    const next=notes[i+1]?notes[i+1].t:e.end+1,len=Math.min(e.end-e.t,next-e.t-.08);
+    return {t:e.t,pos:e.pos,pitch:hi===lo?.5:(e.m-lo)/(hi-lo),len:len>=.45?len:Math.min(len,.3),
+      strong:e.pw>=strong,soft:e.pw<weak,acc:((e.pos-bar*4)%16+16)%16===0&&e.pw>=strong,mel:true,note:LO+e.m};
+  });
+}
+
+// 박마다 어떤 음들이 울리는지(12음) 구해, 화음이 가장 자주 바뀌는 위치를 마디의 첫 박으로 고름
+function downbeat(mono,sr,beats,low){
+  const N=8192,re=new Float32Array(N),im=new Float32Array(N),a=Math.ceil(60*N/sr),b=Math.floor(1200*N/sr);
+  const chroma=beats.map((t,i)=>{
+    const c=new Float64Array(12),from=Math.max(0,Math.round(t*sr)),n=Math.min(N,Math.round(((beats[i+1]||t+.5)-t)*sr),mono.length-from);
+    re.fill(0);im.fill(0);
+    for(let j=0;j<n;j++)re[j]=mono[from+j]*(.5-.5*Math.cos(2*Math.PI*j/n));
+    if(n>0){fft(re,im);for(let k=a;k<=b;k++)c[((Math.round(12*Math.log2(k*sr/N/440))%12)+12)%12]+=Math.hypot(re[k],im[k])}
+    return c;
+  });
+  const change=new Array(beats.length).fill(0);
+  for(let i=2;i<beats.length-1;i++){
+    let xy=0,xx=0,yy=0;
+    for(let k=0;k<12;k++){const x=chroma[i-2][k]+chroma[i-1][k],y=chroma[i][k]+chroma[i+1][k];xy+=x*y;xx+=x*x;yy+=y*y}
+    if(xx&&yy)change[i]=1-xy/Math.sqrt(xx*yy);
+  }
+  const share=x=>{const s=[0,0,0,0];for(let i=0;i<x.length;i++)s[i%4]+=x[i];const all=s[0]+s[1]+s[2]+s[3]||1;return s.map(v=>v*4/all)};
+  const c=share(change),l=share(low),score=c.map((v,i)=>v+l[i]*.5);
+  return score.indexOf(Math.max(...score));
 }
 
 // 타격 세기를 한 박 길이로 접어 겹쳤을 때 가장 뾰족해지는 간격과 시작 위치를 찾음
@@ -400,6 +516,14 @@ function beatTimes(s){
     o.push({t:b[i]+(b[i+1]-b[i])*k,first:((pos-shift-bar)/unit%4+4)%4===0});
   }
   return o;
+}
+// 곡 안에서 빠르기가 얼마나 일정한지(8박씩 잰 값)
+function steadiness(s){
+  if(!s.user||!s.beats)return '간격 일정';
+  const mul=grid(s).mul,v=[];for(let i=8;i<s.beats.length;i+=4)v.push(480/(s.beats[i]-s.beats[i-8])*mul);
+  if(!v.length)return '';
+  v.sort((a,b)=>a-b);const lo=v[Math.floor(v.length*.03)],hi=v[Math.floor(v.length*.97)];
+  return hi-lo<(hi+lo)*.006?'곡 끝까지 간격 일정':`곡 안에서 빠르기가 변함 (${Math.round(lo)}~${Math.round(hi)})`;
 }
 const bpmOf=s=>s.user?Math.round(s.bpm*grid(s).mul*10)/10:s.bpm;
 // 난이도에 맞는 칸만 남김: 쉬움은 박, 보통은 반 박, 어려움·전문가는 더 잘게
@@ -525,10 +649,12 @@ const approach=()=>3.6-(cfg.speed-1)*.29;
 function clock(){
   const G=game,p=performance.now()/1000;
   if(G.playing&&!player.paused&&player.currentTime>0){
-    const diff=player.currentTime-(p+G.base);
+    const raw=player.currentTime-(p+G.base);
+    G.lag=Math.abs(raw)>.35||G.lag===undefined?raw:G.lag+(raw-G.lag)*.1;
+    const diff=Math.abs(raw)>.35?raw:G.lag;
     // 크게 어긋날 때만 한 번에, 그 밖에는 눈에 안 띄게 조금씩
-    const cap=Math.abs(diff)>.05?.007:.002;
-    G.base+=Math.abs(diff)>.35?diff:clamp(diff*.08,-cap,cap);
+    const cap=Math.abs(diff)>.12?.006:.0012;
+    const fix=Math.abs(diff)>.35?diff:clamp(diff*.08,-cap,cap);G.base+=fix;G.lag=Math.abs(diff)>.35?0:G.lag-fix;
   }
   return p+G.base;
 }
@@ -662,7 +788,7 @@ $('beatShift').onclick=()=>fixBeat(f=>{const unit=Math.round(4/f.mul);f.shift=(f
 function showSync(){
   const G=game,v=songSync[G.song.id]||0,n=G.taps.length;
   $('syncRange').value=v;$('syncOut').textContent=signed(v);
-  $('bpmText').textContent=`♩ ${bpmOf(G.song)} BPM`;$('beatFix').hidden=!G.song.user;$('beatFix').style.display=G.song.user?'contents':'none';
+  $('bpmText').textContent=`♩ ${bpmOf(G.song)} BPM · ${steadiness(G.song)}`;$('beatFix').hidden=!G.song.user;$('beatFix').style.display=G.song.user?'contents':'none';
   $('clickBtn').textContent=clickOn?'박자음 켬':'박자음 끔';
   G.suggest=n>=6?limit(median(G.taps)*1000-cfg.offset):null;
   $('tapInfo').textContent=G.suggest===null?`탭 측정 ${n}/6`:`측정 ${n}회 → ${signed(G.suggest)}`;

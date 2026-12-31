@@ -1,5 +1,5 @@
 // 파일을 고치면 아래 이름을 바꿔야 새 파일을 받습니다.
-const CACHE = 'viewer-share-v3.03';
+const CACHE = 'viewer-share-v3.04';
 const ASSETS = ['./', 'index.html', 'theme.css', 'drag.js', 'app.js', 'sky.js', 'backup.js', 'shell.js', 'home.js', 'update.js', 'Terminal.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

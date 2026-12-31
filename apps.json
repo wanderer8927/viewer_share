@@ -3,5 +3,5 @@
   { "file": "line_drop.html", "add": true },
   { "file": "music-player.html", "add": true },
   { "file": "space_shooting.html", "add": true },
-  { "file": "starlight_dash.html", "add": true }
+  { "file": "starlight_beat.html", "was": ["starlight_dash.html"], "install": true }
 ]
