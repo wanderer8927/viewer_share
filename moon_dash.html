@@ -16,11 +16,7 @@ h1{font-size:clamp(34px,8vw,60px)}
 h2{font-size:28px}
 p{opacity:.8;text-align:center;line-height:1.5}
 button{font:inherit;font-size:17px;font-weight:700;color:#fff;border-radius:14px;padding:12px 22px;min-height:46px;cursor:pointer}
-.card{width:min(520px,100%);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.card b{font-size:20px}
-.card small{opacity:.8}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.card .row button{flex:1}
 #pauseBtn{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;display:none;background:rgba(0,0,0,.35)}
 #ver{font-size:11px;opacity:.55;margin-top:16px}
 .screen{background:rgba(16,12,44,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -28,7 +24,31 @@ h1{color:#fff;font-weight:800;letter-spacing:6px;text-shadow:0 0 12px #c9a8ff,0 
 h2{text-shadow:0 0 14px #c9a8ff}
 button{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25)}
 button.main{background:linear-gradient(120deg,#8b7bff,#e884c8);box-shadow:0 0 18px rgba(196,140,255,.45)}
-.card{background:rgba(40,32,92,.62);border:1px solid rgba(190,170,255,.3);box-shadow:0 8px 30px rgba(8,4,30,.4)}
+.lobby{display:flex;flex-direction:column;gap:14px;width:min(1080px,100%);height:min(640px,100%);min-height:460px}
+.lobby header{display:flex;align-items:center;gap:8px}
+.lobby h1{margin-right:auto;font-size:clamp(28px,5.5vw,44px);letter-spacing:4px}
+#levels{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px}
+.stage,.total{border-radius:20px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:1px solid rgba(255,255,255,.22)}
+button.stage{font-weight:400;background:linear-gradient(160deg,hsl(var(--h) 62% 50% / .78),hsl(var(--h) 55% 22% / .82));box-shadow:0 8px 24px rgba(8,4,30,.4)}
+button.stage:active{transform:scale(.96)}
+button.stage.done{border-color:#ffe27a;box-shadow:0 0 18px rgba(255,217,106,.45)}
+.stage .moon{position:relative;width:clamp(30px,6vh,50px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff3c4;box-shadow:0 0 14px rgba(255,236,170,.7);flex:none}
+.stage .moon::after{content:'';position:absolute;inset:0;border-radius:50%;background:hsl(var(--h) 45% 26%);transform:translateX(var(--phase))}
+.stage b{font-size:clamp(16px,2.2vw,20px)}
+.stage small{font-size:12px;opacity:.8}
+.stage .stars{font-size:22px;letter-spacing:3px;line-height:1;color:rgba(255,255,255,.25)}
+.stage .stars i{font-style:normal;color:#ffe27a;text-shadow:0 0 10px #ffd96a}
+.stage .bar{width:100%;height:8px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden;flex:none}
+.stage .bar i{display:block;height:100%;background:linear-gradient(90deg,#9fe8ff,#fff)}
+.total{background:rgba(16,12,44,.45);border-style:dashed}
+.total b{font-size:28px;color:#ffe27a}
+@media (max-width:760px),(orientation:portrait){
+  .lobby{height:min(900px,100%)}
+  #levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage{gap:4px;padding:8px}
+  .stage .desc{display:none}
+}
+@media (orientation:portrait) and (min-height:1000px){.stage .desc{display:block}.stage{gap:8px}}
 #clear.on{animation:rise .9s ease-out}
 #clearStars{display:flex;gap:14px;font-size:44px}
 #clearStars i{font-style:normal;color:rgba(255,255,255,.18);animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
@@ -42,10 +62,16 @@ button.main{background:linear-gradient(120deg,#8b7bff,#e884c8);box-shadow:0 0 18
 <button id="pauseBtn" aria-label="일시정지">Ⅱ</button>
 
 <div class="screen on" id="menu">
-  <h1>moon dash</h1>
-  <p>눌러서 점프, 길게 누르면 계속 점프합니다. 노란 구슬은 공중에서 한 번 더 누르세요.<br>풍선은 누르면 떠오르고, 혜성은 누르면 비스듬히 올라갑니다. 날 때는 바닥·천장·블록에 부딪히지 마세요.</p>
-  <div id="levels" style="display:contents"></div>
-  <button id="setBtn">설정</button>
+  <div class="lobby">
+    <header><h1>moon dash</h1><button id="helpBtn">조작법</button><button id="setBtn">설정</button></header>
+    <div id="levels"></div>
+  </div>
+</div>
+
+<div class="screen" id="help">
+  <h2>조작법</h2>
+  <p>눌러서 점프, 길게 누르면 계속 점프합니다.<br>노란 구슬은 공중에서 한 번 더 누르세요.<br>풍선은 누르면 떠오르고, 혜성은 누르면 비스듬히 올라갑니다.<br>날 때는 바닥·천장·블록에 부딪히지 마세요.</p>
+  <button class="main" id="helpBack">돌아가기</button>
 </div>
 
 <div class="screen" id="pause">
@@ -71,7 +97,7 @@ button.main{background:linear-gradient(120deg,#8b7bff,#e884c8);box-shadow:0 0 18
 
 <script>
 /*CORE-START*/
-const VERSION='v1.20';
+const VERSION='v1.21';
 const T=45, GROUND=450, DT=1/240, PW=T*0.8;
 const ORB_R=T*0.55;   // 구슬 고리의 크기이자 누를 수 있는 범위
 const GRACE=0.6;      // 비행을 막 시작했을 때는 바닥에 닿아도 죽지 않는 시간
@@ -481,13 +507,22 @@ function show(id){
 function menu(){
   mode='menu';stopMusic();pointers.clear();
   const box=$('levels');box.textContent='';
+  let got=0,done=0;
   LEVELS.forEach((L,i)=>{
-    const r=rec(i),d=document.createElement('div');d.className='card';
-    d.innerHTML=`<b>${i+1}. ${L.name}</b><small>${L.desc} · 최고 ${r.best}% · 별 ${r.stars}/3 · 시도 ${r.tries}회</small>
-      <div class="row"><button class="main">달리기</button></div>`;
-    d.querySelector('button').onclick=()=>start(i);
+    const r=rec(i),d=document.createElement('button'),clear=r.best>=100;
+    got+=r.stars;if(clear)done++;
+    d.className='stage'+(clear?' done':'');
+    d.style.setProperty('--h',[255,150,225,175,195,212,305][i%7]);
+    d.style.setProperty('--phase',[-22,-38,-54,-68,-82,-92,-101][i%7]+'%'); // 초승달 → 보름달
+    d.innerHTML=`<span class="moon"></span><b>${i+1}. ${L.name}</b><small class="desc">${L.desc}</small>
+      <span class="stars"><i>${'★'.repeat(r.stars)}</i>${'★'.repeat(3-r.stars)}</span>
+      <span class="bar"><i style="width:${r.best}%"></i></span><small>${clear?'완주':'최고 '+r.best+'%'} · 시도 ${r.tries}회</small>`;
+    d.onclick=()=>start(i);
     box.appendChild(d);
   });
+  const t=document.createElement('div');t.className='total';
+  t.innerHTML=`<small>모은 별</small><b>★ ${got}/${LEVELS.length*3}</b><small>완주 ${done}/${LEVELS.length}</small>`;
+  box.appendChild(t);
   show('menu');
 }
 function start(i){
@@ -883,6 +918,8 @@ function labels(){
   $('sfxBtn').textContent='효과음: '+(save.sfx?'켬':'끔');
   $('ver').textContent='moon dash '+VERSION;
 }
+$('helpBtn').onclick=()=>{show('help');$('pauseBtn').style.display='none';};
+$('helpBack').onclick=menu;
 $('setBtn').onclick=()=>{labels();show('settings');$('pauseBtn').style.display='none';};
 $('musicBtn').onclick=()=>{save.music=!save.music;persist();labels();};
 $('sfxBtn').onclick=()=>{save.sfx=!save.sfx;persist();labels();};
