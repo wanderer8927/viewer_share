@@ -1,7 +1,7 @@
 [
-  { "file": "geometry_run.html", "add": true },
   { "file": "line_drop.html", "add": true },
   { "file": "music-player.html", "add": true },
   { "file": "space_shooting.html", "add": true },
+  { "file": "moon_dash.html", "was": ["geometry_run.html"], "names": ["지오메트리 런", "geometry_run", "tongtong_run"], "install": true },
   { "file": "starlight_beat.html", "was": ["starlight_dash.html"], "install": true }
 ]

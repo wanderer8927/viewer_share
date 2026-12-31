@@ -3,6 +3,7 @@
 // 뷰어와 같은 저장소(apps.json에 적힌 파일)를 받아 앱 내용만 교체. 입력 내용·저장 파일·폴더는 그대로.
 // apps.json 에 "add": true 인 앱은 뷰어에 없으면 한 번만 자동으로 추가함.
 // "was": 파일 이름을 바꾼 앱의 예전 파일 이름. 연결된 앱을 새 파일로 옮김(저장한 곡·기록은 그대로)
+// "names": 예전 기본 이름(파일 이름과 다를 때). 그 이름 그대로면 새 이름으로 바꿈
 // rec.source: 연결된 파일 이름 / false = 자동 업데이트 끔 / 없음 = 이름·제목으로 찾아 연결
 const fresh = file => fetch(`${file}?t=${Date.now()}`, { cache: 'no-store' }).then(r => {
   if (!r.ok) throw new Error(file);
@@ -44,17 +45,17 @@ async function checkApps() {
       const renumbered = rec.numbering !== NUMBERING, linkedAs = rec.source;
       const change = !same(rec.html, app.html) && (renumbered || !older(now, was));
       const moved = (app.was || []).some(f => f === rec.source || (rec.source === undefined && f === rec.fileName));
-      if (!change && !moved && linkedAs === app.file && !renumbered) continue;
+      // 이름을 직접 바꾼 앱은 그대로 두고, 예전 기본 이름만 새 이름으로
+      const key = n => n.toLowerCase().replace(/[ _-]|\.html/g, '');
+      const renamed = (moved || (app.names && linkedAs === app.file)) &&
+        [...(app.was || []), ...(app.names || [])].map(key).includes(key(rec.name));
+      if (!change && !moved && !renamed && linkedAs === app.file && !renumbered) continue;
       rec.numbering = NUMBERING;
       rec.source = app.file;
-      if (moved) {
-        if (rec.fileName) rec.fileName = app.file;
-        // 이름을 직접 바꾼 앱은 그대로 두고, 예전 기본 이름만 새 이름으로
-        const old = [...(app.was || []), ...(app.was || []).map(f => f.replace('.html', ''))].map(n => n.toLowerCase().replace(/[ _-]|\.html/g, ''));
-        if (old.includes(rec.name.toLowerCase().replace(/[ _-]|\.html/g, ''))) {
-          rec.name = unique(app.title || app.file, all);
-          if (typeof renameNotes === 'function') renameNotes(rec);
-        }
+      if (moved && rec.fileName) rec.fileName = app.file;
+      if (renamed) {
+        rec.name = unique(app.title || app.file, all);
+        if (typeof renameNotes === 'function') renameNotes(rec);
       }
       if (change) {
         rec.html = app.html;
