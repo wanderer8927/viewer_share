@@ -32,7 +32,9 @@ button.main{background:linear-gradient(120deg,#8b7bff,#e884c8);box-shadow:0 0 18
 button.stage{font-weight:400;background:linear-gradient(160deg,hsl(var(--h) 62% 50% / .78),hsl(var(--h) 55% 22% / .82));box-shadow:0 8px 24px rgba(8,4,30,.4)}
 button.stage:active{transform:scale(.96)}
 button.stage.done{border-color:#ffe27a;box-shadow:0 0 18px rgba(255,217,106,.45)}
-.stage .num{display:grid;place-items:center;width:clamp(34px,6.5vh,52px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf0,#ffe9a8);color:hsl(var(--h) 55% 30%);font-weight:800;font-size:clamp(17px,3vh,24px);box-shadow:0 0 16px rgba(255,236,170,.6);flex:none}
+.stage .moon{width:clamp(34px,6.5vh,52px);height:auto;aspect-ratio:1;overflow:visible;flex:none}
+.stage .moon circle{fill:rgba(255,243,196,.16)}
+.stage .moon path{fill:#fff0b8;filter:drop-shadow(0 0 5px rgba(255,236,170,.8))}
 .stage b{font-size:clamp(16px,2.2vw,20px)}
 .stage small{font-size:12px;opacity:.8}
 .stage .stars{font-size:22px;letter-spacing:3px;line-height:1;color:rgba(255,255,255,.25)}
@@ -96,7 +98,7 @@ button.stage.done{border-color:#ffe27a;box-shadow:0 0 18px rgba(255,217,106,.45)
 
 <script>
 /*CORE-START*/
-const VERSION='v1.22';
+const VERSION='v1.23';
 const T=45, GROUND=450, DT=1/240, PW=T*0.8;
 const ORB_R=T*0.55;   // 구슬 고리의 크기이자 누를 수 있는 범위
 const GRACE=0.6;      // 비행을 막 시작했을 때는 바닥에 닿아도 죽지 않는 시간
@@ -503,6 +505,8 @@ function show(id){
   document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));
   $('pauseBtn').style.display=id?'none':'block';
 }
+// 차오르는 달: 오른쪽 반원 + 타원 모양의 밝고 어두운 경계. k = 밝은 부분의 비율
+const moon=k=>`<svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M50 2A48 48 0 0 1 50 98A${48*Math.abs(1-2*k)} 48 0 0 ${k>0.5?1:0} 50 2Z"/></svg>`;
 function menu(){
   mode='menu';stopMusic();pointers.clear();
   const box=$('levels');box.textContent='';
@@ -512,7 +516,7 @@ function menu(){
     got+=r.stars;if(clear)done++;
     d.className='stage'+(clear?' done':'');
     d.style.setProperty('--h',[255,150,225,175,195,212,305][i%7]);
-    d.innerHTML=`<span class="num">${i+1}</span><b>${L.name}</b><small class="desc">${L.desc}</small>
+    d.innerHTML=`${moon([.16,.3,.46,.62,.76,.89,1][i%7])}<b>${i+1}. ${L.name}</b><small class="desc">${L.desc}</small>
       <span class="stars"><i>${'★'.repeat(r.stars)}</i>${'★'.repeat(3-r.stars)}</span>
       <span class="bar"><i style="width:${r.best}%"></i></span><small>${clear?'완주':'최고 '+r.best+'%'} · 시도 ${r.tries}회</small>`;
     d.onclick=()=>start(i);
